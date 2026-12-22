@@ -12,7 +12,7 @@ import car as C
 import evaluate
 from env import DT, SUBSTEPS, RaceVecEnv
 from helpers import circle, make_env
-from vehicle import PARAMS, VehicleBatch, sample_params
+from vehicle import PARAMS, VehicleBatch, sample_params, tyre_holds
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIT = os.path.join(ROOT, "tests", "data", "example_SYNTHETIC_with_delay.json")
@@ -91,6 +91,8 @@ def broken(change):
     (broken(lambda p: p.update(mu=[1.0, 1.0])), "fraction 1"),
     (broken(lambda p: p.update(mu=[1.0, -0.1])), "fraction -0.1"),
     (broken(lambda p: p.update(C=[2.7, 0.0], E=[-2.0, 0.0])), "side force reverses"),
+    (broken(lambda p: p.update(brake_bias=[1.1, 0.1])), "brake_bias: range"),
+    (broken(lambda p: p.update(roll_split=[0.97, 0.0])), "roll_split: range"),
     (lambda d: d.pop("PARAMS_suggested"), "PARAMS_suggested is missing"),
     (lambda d: d.pop("notes"), "no notes list"),
     (lambda d: d.pop("command_delay"), "used_s is missing"),
@@ -295,3 +297,27 @@ def test_train_and_evaluate_command_lines(tmp_path, fit):
     fit["notes"] = ["POOR FIT: test"]
     r = python(*ev, "--car", save(tmp_path, fit))
     assert r.returncode == 1 and "POOR FIT" in r.stderr and "Traceback" not in r.stderr
+
+
+def test_wide_brake_and_roll_splits_are_clipped_not_refused(tmp_path, fit):
+    fit["PARAMS_suggested"].update(brake_bias=[0.75, 0.36], roll_split=[0.75, 0.36])
+    car = C.load_car(save(tmp_path, fit))
+    p = sample_params(5000, np.random.default_rng(0), params=car["params"])
+    assert p["brake_bias"].max() == 1.0 and p["roll_split"].max() == 0.95
+    assert p["brake_bias"].min() == pytest.approx(0.48, abs=0.01)
+
+
+def test_random_tyres_that_reverse_are_redrawn(tmp_path, fit):
+    fit["PARAMS_suggested"].update(B=[12.0, 0.2], C=[2.0, 0.2], E=[0.8, 0.2])
+    car = C.load_car(save(tmp_path, fit))  # the centre is fine, some corners are not
+    p, raw = (sample_params(20000, np.random.default_rng(0), params=car["params"]) for _ in range(2))
+    n, u = 20000, np.random.default_rng(0).uniform(-1, 1, (20000, 64))
+    for k in ("B", "C", "E"):
+        base, frac = car["params"][k]
+        raw[k] = base * (1 + frac * u[:, list(PARAMS).index(k)])
+    ok = tyre_holds(raw["B"], raw["C"], raw["E"])
+    assert 0 < (~ok).sum() < n / 2 and tyre_holds(p["B"], p["C"], p["E"]).all()
+    for k in ("B", "C", "E"):  # good cars are untouched, new ones stay within the range
+        base, frac = car["params"][k]
+        np.testing.assert_array_equal(p[k][ok], raw[k][ok])
+        assert p[k].min() >= base * (1 - frac) and p[k].max() <= base * (1 + frac)

@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import sys
 
-from vehicle import LIMITS, PARAMS
+from vehicle import LIMITS, PARAMS, tyre_holds
 
 RECORD = "training.json"
 CHANNELS = ("steer", "brake", "throttle")
@@ -64,12 +64,10 @@ def _check(suggested):
         if lo < a - 1e-9 or hi > b + 1e-9:
             bad.append(f"{k}: range {lo:.4g} to {hi:.4g} is outside the sane limits {a:g} to {b:g}")
         else:
-            good[k] = (lo, hi)
+            good[k] = centre
     if {"B", "C", "E"} <= good.keys():
-        # at 90 degrees of slip the tyre must still push the right way
-        ba = good["B"][1] * math.pi / 2
-        ba -= good["E"][0] * (ba - math.atan(ba))
-        if good["C"][1] * math.atan(ba) >= math.pi:
+        # centre values only: sample_params() redraws random cars that fail this
+        if not tyre_holds(good["B"], good["C"], good["E"]):
             bad.append("B, C and E together give a tyre whose side force reverses in a big slide")
     return bad
 

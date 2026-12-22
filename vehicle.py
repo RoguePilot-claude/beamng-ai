@@ -44,8 +44,15 @@ PARAMS = {
 }
 
 
-LIMITS = {"E": 1.0, "fx_cap": 0.99}  # hard upper limits, whatever the randomisation scale
+# hard upper limits, whatever the randomisation scale
+LIMITS = {"E": 1.0, "fx_cap": 0.99, "brake_bias": 1.0, "roll_split": 0.95}
 SLOTS = 64  # random numbers drawn per car, so adding a parameter leaves the others unchanged
+
+
+def tyre_holds(B, C, E):
+    """True where the tyre still pushes the right way at 90 degrees of slip, its worst case."""
+    ba = B * np.pi / 2
+    return C * np.arctan(ba - E * (ba - np.arctan(ba))) < np.pi
 
 
 def sample_params(n, rng=None, randomize=True, scale=1.0, params=None):
@@ -61,7 +68,22 @@ def sample_params(n, rng=None, randomize=True, scale=1.0, params=None):
             p[k] = np.full(n, base)
         if k in LIMITS:
             p[k] = np.minimum(p[k], LIMITS[k])
+    if params and u is not None:
+        _redraw_bad_tyres(p, params, rng, scale)
     return p
+
+
+def _redraw_bad_tyres(p, params, rng, scale):
+    """A fitted car's wide ranges can combine into a tyre that reverses: draw those B, C, E again."""
+    for _ in range(100):
+        bad = np.flatnonzero(~tyre_holds(p["B"], p["C"], p["E"]))
+        if not len(bad):
+            return
+        for k in ("B", "C", "E"):
+            base, frac = params[k]
+            p[k][bad] = np.minimum(base * (1.0 + scale * frac * rng.uniform(-1, 1, len(bad))), LIMITS.get(k, np.inf))
+    for k in ("B", "C", "E"):
+        p[k][bad] = params[k][0]  # car.py has checked that the centre values hold
 
 
 class VehicleBatch:

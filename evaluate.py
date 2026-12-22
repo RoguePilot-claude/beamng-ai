@@ -7,12 +7,12 @@ import argparse
 import numpy as np
 from stable_baselines3 import PPO
 
-from baseline import Baseline
+from baseline import BASELINES
 from env import RaceVecEnv, DT
 from track import Track
 
 
-def run(tracks, model, randomize, off_margin=0.0):
+def run(tracks, model, randomize, off_margin=0.0, baseline="classic"):
     """First-lap time per track; nan = crashed/stalled, inf = never finished."""
     n = len(tracks)
     env = RaceVecEnv(n_envs=n, tracks=tracks, seed=7, randomize=randomize,
@@ -24,7 +24,7 @@ def run(tracks, model, randomize, off_margin=0.0):
         env.car.x[k], env.car.y[k] = t.points[0]
         env.car.psi[k] = t.heading[0]
     env._project()
-    ctl = Baseline(env)
+    ctl = BASELINES[baseline](env)
     obs = env._obs()
     result = np.full(n, np.inf)
     active = np.ones(n, bool)
@@ -48,11 +48,12 @@ if __name__ == "__main__":
     ap.add_argument("--tracks", type=int, default=100)
     ap.add_argument("--randomize", action="store_true", help="vary car parameters, latency and noise")
     ap.add_argument("--off-margin", type=float, default=0.0, help="1.0 = the original lenient rule")
+    ap.add_argument("--baseline", choices=list(BASELINES), default="classic", help="steady = slower but rarely spins")
     a = ap.parse_args()
     rng = np.random.default_rng(999)  # training uses seed 0
     tracks = [Track.random(rng) for _ in range(a.tracks)]
     ai = run(tracks, PPO.load(a.model, device="cpu"), a.randomize, a.off_margin)
-    base = run(tracks, None, a.randomize, a.off_margin)
+    base = run(tracks, None, a.randomize, a.off_margin, a.baseline)
     for name, r in (("AI", ai), ("baseline", base)):
         ok = np.isfinite(r)
         print(f"{name:9s} finished {ok.sum()}/{len(r)}, crashed/stalled {np.isnan(r).sum()}, "

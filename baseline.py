@@ -41,6 +41,32 @@ class Baseline:
         return np.stack([np.clip(delta / c.p["steer_max"], -1, 1), pedal], 1)
 
 
+class SteadyBaseline(Baseline):
+    """Slower corners, and pedals limited to the grip that cornering leaves over.
+
+    The classic baseline spins under power out of corners on about half the tracks.
+    """
+
+    def __init__(self, env, lat_g=0.5, brake_g=0.5, throttle_share=0.35):
+        super().__init__(env, lat_g, brake_g)
+        self.throttle_share = throttle_share
+
+    def act(self):
+        act = super().act()
+        c, p = self.env.car, self.env.car.p
+        L = p["lf"] + p["lr"]
+        curv = np.tan(np.abs(act[:, 0]) * p["steer_max"]) / L
+        lat = np.maximum(c.vx ** 2 * curv, np.abs(c.vx * c.r)) / (p["mu"] * G)
+        left = np.sqrt(1 - np.minimum(lat, 1.0) ** 2)  # friction circle
+        rear_grip = p["mu"] * p["mass"] * G * p["lf"] / L
+        avail = np.minimum(p["f_drive_max"], p["power"] / np.maximum(c.vx, 1.0))
+        act[:, 1] = np.clip(act[:, 1], -np.maximum(left, 0.2), self.throttle_share * left * rear_grip / avail)
+        return act
+
+
+BASELINES = {"classic": Baseline, "steady": SteadyBaseline}
+
+
 if __name__ == "__main__":
     from env import RaceVecEnv
     env = RaceVecEnv(n_envs=32, n_tracks=32, seed=123, randomize=False, random_start=False,

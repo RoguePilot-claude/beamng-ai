@@ -54,6 +54,12 @@ def test_strict_rule_is_never_easier(tracks, baseline):
     np.testing.assert_array_equal(strict[ok], baseline[ok])
 
 
+def test_steady_baseline_finishes_nearly_everything():
+    rng = np.random.default_rng(31)
+    lap = evaluate.run([Track.random(rng) for _ in range(20)], None, False, baseline="steady")
+    assert np.isfinite(lap).sum() >= 17
+
+
 def test_randomised_run_is_repeatable(tracks):
     a, b = (evaluate.run(tracks[:4], None, True, 1.0) for _ in range(2))
     np.testing.assert_array_equal(a, b)

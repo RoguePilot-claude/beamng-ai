@@ -1,0 +1,241 @@
+import numpy as np
+import pytest
+
+from baseline import Baseline
+from env import DT, LOOK, OBS_DIM, RaceVecEnv
+from helpers import circle, exact_mirror, make_env, place, step
+from track import SPACING, Track
+
+NL = len(LOOK)
+CURV = slice(10 + 2 * NL, 10 + 3 * NL)
+# observations that change sign in a mirror: vy, yaw rate, steering, last steer, offset, sin(heading error)
+FLIP = np.ones(OBS_DIM)
+FLIP[[1, 2, 3, 4, 6, 7]] = -1
+FLIP[10 + NL:] = -1  # sideways position and curvature of the points ahead
+
+
+def random_tracks(n, seed=11):
+    rng = np.random.default_rng(seed)
+    return [Track.random(rng) for _ in range(n)]
+
+
+@pytest.mark.parametrize("ccw", [True, False])
+@pytest.mark.parametrize("offset", [2.0, -2.0])
+def test_offset_is_positive_to_the_left(ccw, offset):
+    env = make_env([circle(ccw=ccw)])
+    place(env, 0, 10, offset)
+    assert env.e[0] == pytest.approx(offset, abs=0.05)
+    r = np.hypot(env.car.x[0], env.car.y[0])
+    assert (r < 60) == ((offset > 0) == ccw)  # left of an anticlockwise lap is the inside
+    assert np.sign(env._obs()[0, 6]) == np.sign(offset)
+
+
+def test_heading_error_is_positive_when_pointing_left():
+    env = make_env([circle()])
+    place(env, 0, 10, yaw=0.3)
+    assert env._obs()[0, 7] == pytest.approx(np.sin(0.3), abs=0.01)
+
+
+def test_points_ahead_are_in_front_and_on_the_right_side():
+    obs = make_env([circle(ccw=True), circle(ccw=False)])._obs()
+    assert (obs[:, 10:10 + 5] > 0).all()
+    assert (obs[0, 10 + NL:10 + 2 * NL] > 0).all() and (obs[0, CURV] > 0).all()
+    assert (obs[1, 10 + NL:10 + 2 * NL] < 0).all() and (obs[1, CURV] < 0).all()
+
+
+def test_mirrored_world_gives_mirrored_obs_and_same_reward():
+    ts = random_tracks(8)
+    a, b = make_env(ts), make_env([exact_mirror(t) for t in ts])
+    for i in range(8):
+        for env, s in ((a, 1), (b, -1)):
+            place(env, i, 20 * i, offset=s * 1.5, yaw=s * 0.1, vx=15)
+    rng, crashes = np.random.default_rng(0), 0
+    alive = np.ones(8, bool)
+    for _ in range(120):
+        act = rng.uniform(-1, 1, (8, 2))
+        a.step_async(act)
+        b.step_async(act * [-1, 1])
+        (oa, ra, da, _), (ob, rb, db, _) = a.step_wait(), b.step_wait()
+        np.testing.assert_array_equal(da[alive], db[alive])
+        np.testing.assert_allclose(ra[alive], rb[alive], atol=1e-5)
+        crashes += (da & alive).sum()
+        alive &= ~da
+        np.testing.assert_allclose(oa[alive], ob[alive] * FLIP, atol=1e-5)
+    assert crashes > 0  # crashes were compared too
+
+
+@pytest.mark.parametrize("margin", [0.0, 1.0])
+@pytest.mark.parametrize("side", [1, -1])
+def test_crash_limit(side, margin):
+    env = make_env([circle()], n=2, off_margin=margin)
+    limit = 5.0 + margin
+    place(env, 0, 10, side * (limit - 0.1))
+    place(env, 1, 10, side * (limit + 0.1))
+    _, rew, done, infos = step(env)
+    assert done.tolist() == [False, True]
+    assert infos[1]["crashed"] and not infos[1]["TimeLimit.truncated"]
+    assert rew[1] < -9
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_wheels_off_penalty(side):
+    env = make_env([circle()], n=4)
+    offs = np.array([0.0, 4.0, 4.4, 4.8])  # wheels leave at 5.0 - 0.9 = 4.1
+    for i, o in enumerate(offs):
+        place(env, i, 10, side * o)
+    _, rew, done, _ = step(env)
+    assert not done.any()
+    np.testing.assert_allclose(rew, -0.25 * np.clip(np.abs(env.e) - 4.1, 0, 1), atol=1e-3)
+    assert rew[1] == pytest.approx(0, abs=1e-3) and rew[3] < rew[2] < -0.05
+
+
+def test_driving_backwards_is_a_crash():
+    env = make_env([circle()], n=2)
+    place(env, 0, 10, yaw=1.6)
+    place(env, 1, 10, yaw=1.9)
+    assert step(env)[2].tolist() == [False, True]
+
+
+def test_stall_ends_the_episode_without_counting_as_a_crash():
+    env = make_env([circle()])
+    for k in range(1, 100):
+        _, rew, done, infos = step(env)
+        if done[0]:
+            break
+    assert k == 61 and not infos[0]["crashed"] and rew[0] == pytest.approx(-2, abs=0.01)
+
+
+def test_time_limit_is_reported_as_truncation():
+    env = make_env([circle()], max_steps=5)
+    for _ in range(4):
+        assert not step(env)[2][0]
+    _, _, done, infos = step(env)
+    assert done[0] and infos[0]["TimeLimit.truncated"] and not infos[0]["crashed"]
+
+
+def test_progress_and_lap_across_the_start_line():
+    t = circle()
+    env = make_env([t])
+    place(env, 0, t.n - 10, vx=12)
+    ctl, laps, s = Baseline(env), 0, env.s[0]
+    for _ in range(60):
+        was = env.last_lap_time[0]
+        _, _, done, _ = step(env, ctl.act()[0])
+        assert not done[0]
+        assert 0 < env.s[0] - s < 2.5  # no jump at the line
+        s = env.s[0]
+        laps += env.last_lap_time[0] != was and not np.isnan(env.last_lap_time[0])
+    assert laps == 1 and env.idx[0] > t.n
+
+
+def test_full_lap_time_is_right():
+    t = circle()
+    env = make_env([t])
+    ctl = Baseline(env)
+    for k in range(1, 2000):
+        step(env, ctl.act()[0])
+        if env.idx[0] >= t.n:
+            break
+    assert env.last_lap_time[0] == pytest.approx(k * DT)
+
+
+@pytest.mark.xfail(strict=True, reason="lap counter compares laps with the previous step, not the best so far")
+def test_recrossing_the_line_is_not_a_second_lap():
+    t = circle()
+    env = make_env([t])
+    place(env, 0, t.n)
+    env.steps[0] = 500
+    env.last_lap_time[0] = 25.0
+    env.lap_start[0] = 500
+    place(env, 0, t.n - 1)  # slides back over the line...
+    step(env)
+    place(env, 0, t.n - 1, 0, vx=20)  # ...and crosses it again
+    for _ in range(5):
+        step(env)
+    assert env.idx[0] >= t.n and env.last_lap_time[0] == 25.0
+
+
+@pytest.mark.xfail(strict=True, reason="with random_start the first, partial lap is stored as a full lap time")
+def test_partial_lap_is_not_a_lap_time():
+    t = circle()
+    env = make_env([t])
+    place(env, 0, t.n - 5, vx=20)
+    for _ in range(20):
+        step(env)
+    assert env.idx[0] >= t.n and np.isnan(env.last_lap_time[0])
+
+
+@pytest.mark.xfail(strict=True, reason="_reset_envs does not clear last_lap_time")
+def test_reset_clears_last_lap_time():
+    env = make_env([circle()])
+    env.last_lap_time[0] = 30.0
+    env.reset()
+    assert np.isnan(env.last_lap_time[0])
+
+
+def test_reset_restores_only_the_finished_car():
+    env = RaceVecEnv(n_envs=2, tracks=[circle()], randomize=True, seed=1)
+    env.reset()
+    place(env, 0, 10, vx=10)
+    place(env, 1, 10, offset=9.0)
+    env.steps[:] = 50
+    env.slow_steps[1] = 30
+    mass = env.car.p["mass"].copy()
+    obs, _, done, infos = step(env, (0.5, 0.5))
+    assert done.tolist() == [False, True]
+    c = env.car
+    for v in (c.vy, c.r, c.delta, c.axf, c.ayf, env.steps, env.slow_steps, env.ep_ret, env.ep_progress, env.ep_vmax):
+        assert v[1] == 0
+    assert (env.prev_act[1] == 0).all() and (env.prev_act[0] == 0.5).all()
+    assert abs(env.e[1]) <= 0.55 * 5.0
+    assert env.steps[0] == 51 and c.p["mass"][0] == mass[0] and c.p["mass"][1] != mass[1]
+    # the terminal observation is the crashed car, the returned one is the fresh car
+    assert abs(infos[1]["terminal_observation"][6]) > 1 > abs(obs[1, 6])
+
+
+def test_same_seed_same_run():
+    def go():
+        env = RaceVecEnv(n_envs=16, n_tracks=4, seed=5)
+        out, rng = [env.reset()], np.random.default_rng(0)
+        for _ in range(50):
+            env.step_async(rng.uniform(-1, 1, (16, 2)))
+            out.append(env.step_wait()[0])
+        return np.array(out)
+    np.testing.assert_array_equal(go(), go())
+
+
+def test_latency_delays_the_action_by_one_step():
+    env = make_env([circle()], n=2)
+    env.delay[1] = True
+    step(env, (1, 0))
+    assert env.car.delta[0] > 0 and env.car.delta[1] == 0
+    step(env, (1, 0))
+    assert env.car.delta[1] > 0
+
+
+@pytest.mark.parametrize("mode", ["random", "bang", "huge"])
+def test_no_nans_with_extreme_actions(mode):
+    env = RaceVecEnv(n_envs=128, n_tracks=8, seed=3)
+    env.reset()
+    rng = np.random.default_rng(4)
+    for _ in range(250):
+        act = rng.uniform(-1, 1, (128, 2))
+        if mode != "random":
+            act = np.sign(act) * (1e9 if mode == "huge" else 1)
+        env.step_async(act)
+        obs, rew, _, _ = env.step_wait()
+        assert np.isfinite(obs).all() and np.isfinite(rew).all()
+        assert np.abs(obs).max() < 50 and np.abs(rew).max() < 25
+
+
+def test_progress_matches_distance_driven():
+    """The nearest-point search must not skip ahead across a hairpin."""
+    env = make_env(random_tracks(40))
+    ctl = Baseline(env)
+    for _ in range(500):
+        x, y, s, e = env.car.x.copy(), env.car.y.copy(), env.s.copy(), env.e.copy()
+        env.step_async(ctl.act())
+        _, _, done, _ = env.step_wait()
+        moved = np.hypot(env.car.x - x, env.car.y - y)
+        # inside a bend, centreline progress outruns the car by 1/(1 - offset * curvature)
+        assert ((env.s - s)[~done] <= 2.2 * moved[~done] + 0.5).all()

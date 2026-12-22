@@ -2,7 +2,7 @@
 
   python viewer.py                      # newest model in models/
   python viewer.py --model models/run1/final.zip
-  python viewer.py --baseline           # classic controller
+  python viewer.py --baseline           # steady non-ML controller
   python viewer.py --compare            # AI (cyan) vs baseline (orange) on the same track
 
 Keys: N new track, R restart, F follow/overview, +/- zoom, Space pause, Esc quit.
@@ -14,7 +14,7 @@ import os
 import numpy as np
 import pygame
 
-from baseline import Baseline
+from baseline import SteadyBaseline
 from env import RaceVecEnv, DT
 from track import Track
 
@@ -59,7 +59,7 @@ def main():
 
     seed = args.seed
     env = make_env(seed, len(drivers))
-    base = Baseline(env)
+    base = SteadyBaseline(env)
     follow, zoom, paused = True, 4.0, False
     trails = [[] for _ in drivers]
     best = [np.inf] * len(drivers)
@@ -73,7 +73,7 @@ def main():
                 if ev.key in (pygame.K_n, pygame.K_r):
                     seed += ev.key == pygame.K_n
                     env = make_env(seed, len(drivers))
-                    base = Baseline(env)
+                    base = SteadyBaseline(env)
                     trails = [[] for _ in drivers]
                     best = [np.inf] * len(drivers)
                     lap_seen = [np.nan] * len(drivers)

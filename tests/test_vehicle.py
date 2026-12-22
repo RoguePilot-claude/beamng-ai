@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+import vehicle
 from vehicle import G, VehicleBatch, sample_params
 
 DT = 0.05
@@ -158,7 +159,7 @@ def test_coasting_never_gains_speed():
     for _ in range(100):
         before = motion()
         c.step(steer, np.zeros(n), DT)
-        assert (motion() - before).max() < 0.15  # the crawl blend can add ~0.11 m/s, whatever the step size
+        assert (motion() - before).max() < 0.2  # the crawl blend adds up to ~0.15 m/s near 3 m/s, whatever the step size
 
 
 def test_full_braking_stays_straight():
@@ -181,3 +182,26 @@ def test_front_wheel_drive_pulls():
 def test_tyre_parameters_stay_in_their_valid_range():
     p = sample_params(5000, np.random.default_rng(0))
     assert p["E"].max() <= 1 and p["fx_cap"].max() < 1
+
+
+def test_adding_a_parameter_does_not_change_the_cars(monkeypatch):
+    def draw():
+        rng = np.random.default_rng(3)
+        return sample_params(5, rng), rng.random()
+    old, after_old = draw()
+    monkeypatch.setattr(vehicle, "PARAMS", {**vehicle.PARAMS, "extra": (1.0, 0.5)})
+    new, after_new = draw()
+    assert "extra" in new and after_old == after_new
+    for k in old:
+        np.testing.assert_array_equal(old[k], new[k])
+
+
+def test_random_parameters_cover_their_range_independently():
+    p = sample_params(20000, np.random.default_rng(4))
+    names = [k for k, (_, frac) in vehicle.PARAMS.items() if frac]
+    for k in names:
+        base, frac = vehicle.PARAMS[k]
+        assert p[k].min() == pytest.approx(base * (1 - frac), rel=0.01)
+        assert p[k].max() == pytest.approx(base * (1 + frac), rel=0.01)
+    corr = np.corrcoef([p[k] for k in names]) - np.eye(len(names))
+    assert np.abs(corr).max() < 0.05

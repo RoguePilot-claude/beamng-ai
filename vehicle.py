@@ -15,6 +15,7 @@ import numpy as np
 G = 9.81
 
 # name: (base value, randomisation +/- fraction)
+# Add new parameters at the END: each one's random draws depend on its position here.
 PARAMS = {
     "mass":        (1450.0, 0.15),
     "yaw_k2":      (1.50,   0.10),   # Iz = mass * yaw_k2
@@ -43,11 +44,16 @@ PARAMS = {
 }
 
 
+SLOTS = 64  # random numbers drawn per car, so adding a parameter leaves the others unchanged
+
+
 def sample_params(n, rng=None, randomize=True, scale=1.0):
+    assert len(PARAMS) <= SLOTS
     p = {}
-    for k, (base, frac) in PARAMS.items():
-        if randomize and rng is not None:
-            p[k] = base * (1.0 + scale * frac * rng.uniform(-1, 1, n))
+    u = rng.uniform(-1, 1, (n, SLOTS)) if randomize and rng is not None else None
+    for i, (k, (base, frac)) in enumerate(PARAMS.items()):
+        if u is not None:
+            p[k] = base * (1.0 + scale * frac * u[:, i])
         else:
             p[k] = np.full(n, base)
     return p

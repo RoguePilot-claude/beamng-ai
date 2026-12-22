@@ -25,7 +25,7 @@ class Baseline:
     def act(self):
         e, c = self.env, self.env.car
         v = c.vx
-        ld = 8.0 + 0.5 * v
+        ld = 8.0 + 0.5 * np.maximum(v, 0.0)  # v < 0 when sliding backwards after a spin
         gi = e.bank.idx(e.track_id, e.idx + np.round(ld / SPACING).astype(int))
         d = e.bank.points[gi] - np.stack([c.x, c.y], 1)
         py = -d[:, 0] * np.sin(c.psi) + d[:, 1] * np.cos(c.psi)

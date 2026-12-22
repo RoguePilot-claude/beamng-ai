@@ -241,3 +241,11 @@ def test_progress_matches_distance_driven():
         moved = np.hypot(env.car.x - x, env.car.y - y)
         # inside a bend, centreline progress outruns the car by 1/(1 - offset * curvature)
         assert ((env.s - s)[~done] <= 2.2 * moved[~done] + 0.5).all()
+
+
+@pytest.mark.parametrize("speed", [-16.0, -30.0])
+def test_baseline_controls_stay_finite_when_sliding_backwards(speed):
+    env = make_env([circle()])
+    place(env, 0, 10, vx=speed)
+    act = Baseline(env).act()
+    assert np.isfinite(act).all() and (np.abs(act[:, 0]) <= 1).all()

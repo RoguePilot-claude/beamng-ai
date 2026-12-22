@@ -5,9 +5,10 @@ Body frame: x forward, y left, yaw anticlockwise positive. Wheel order FL, FR, R
 
 Modelled: Pacejka-style lateral tyre curve, friction circle per wheel, tyre load
 sensitivity, longitudinal and lateral load transfer with a first-order lag
-(stand-in for springs/dampers), roll-stiffness split front/rear, RWD power limit,
-brake bias, aero drag, rolling resistance, steering rate limit. Below ~3 m/s it
-blends to a kinematic model, because tyre slip maths is ill-conditioned near 0.
+(stand-in for springs/dampers), roll-stiffness split front/rear, power limit,
+brake bias, aero drag, rolling resistance, steering rate limit. When all motion
+(forward, sideways and yaw) is below ~5 m/s it blends to a kinematic model, because
+tyre slip maths is ill-conditioned near 0. vx is signed: a spun car slides backwards.
 """
 import numpy as np
 
@@ -35,6 +36,10 @@ PARAMS = {
     "susp_tau":    (0.12,   0.40),   # load-transfer lag (s)
     "steer_max":   (0.55,   0.10),   # max road-wheel angle (rad)
     "steer_rate":  (1.60,   0.25),   # rad/s at the road wheels
+    # E=0, fx_cap=0.98, drive_front=0 give the original tyre and drivetrain back
+    "E":           (0.95,   0.04),   # tyre curvature: keeps grip in a slide (must stay <= 1)
+    "fx_cap":      (0.92,   0.05),   # share of the friction circle drive/brake may use (TCS/ABS)
+    "drive_front": (0.0,    0.0),    # share of drive at the front: 0 RWD, 1 FWD, ~0.4 AWD
 }
 
 
@@ -80,8 +85,12 @@ class VehicleBatch:
         for _ in range(substeps):
             self.delta += np.clip(target - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
             d = self.delta
-            vx = np.maximum(self.vx, 0.0)
-            vxs = np.maximum(vx, 1.0)
+            vx = self.vx
+            # w = 1: tyre dynamics, 0: kinematic crawl. Uses total motion, so a slide or
+            # spin stays dynamic until the tyres have actually slowed it
+            motion = np.sqrt(vx ** 2 + self.vy ** 2 + p["yaw_k2"] * self.r ** 2)
+            w = np.clip((motion - 2.0) / 3.0, 0.0, 1.0)
+            rolling = np.clip(vx / 0.2, -1.0, 1.0)  # direction passive forces oppose, smooth at 0
 
             # wheel loads with lagged load transfer; ay > 0 (turning left) loads the right side
             dlong = m * self.axf * p["cg_h"] / L / 2
@@ -92,38 +101,46 @@ class VehicleBatch:
             mu = p["mu"] * np.clip(1 - p["load_sens"] * (fz / fz0 - 1), 0.5, 1.3)
             fmax = mu * fz
 
-            # longitudinal: RWD open diff, bias-split brakes
-            f_drive = throttle * np.minimum(p["f_drive_max"], p["power"] / vxs)
-            f_brake = brake * p["brake_g"] * m * G * (vx > 0.05)
+            # longitudinal: open diffs, bias-split brakes
+            f_drive = throttle * np.minimum(p["f_drive_max"], p["power"] / np.maximum(np.abs(vx), 1.0))
+            f_brake = brake * p["brake_g"] * m * G * rolling
             bf = f_brake * p["brake_bias"] / 2
             br = f_brake * (1 - p["brake_bias"]) / 2
-            fx = np.stack([-bf, -bf, f_drive / 2 - br, f_drive / 2 - br])
-            fx = np.clip(fx, -0.98 * fmax, 0.98 * fmax)
+            ff = f_drive * p["drive_front"] / 2
+            fr = f_drive * (1 - p["drive_front"]) / 2
+            fx = np.stack([ff - bf, ff - bf, fr - br, fr - br])
+            fx = np.clip(fx, -p["fx_cap"] * fmax, p["fx_cap"] * fmax)
             fy_cap = np.sqrt(np.maximum(fmax ** 2 - fx ** 2, 0.0))
 
-            # lateral: slip angle per wheel from the velocity at the contact patch
-            vxw = np.maximum(vxs - self.r * wy, 0.5)
+            # lateral: slip angle in each wheel's own frame, valid rolling forwards or backwards
+            vxw = vx - self.r * wy
             vyw = self.vy + self.r * wx
             steer = np.stack([d, d, np.zeros_like(d), np.zeros_like(d)])
-            alpha = steer - np.arctan2(vyw, vxw)
-            fy = fy_cap * np.sin(p["C"] * np.arctan(p["B"] * alpha))
-
             c, s = np.cos(steer), np.sin(steer)
+            alpha = -np.arctan2(vyw * c - vxw * s, np.maximum(np.abs(vxw * c + vyw * s), 1.0))
+            ba = p["B"] * alpha
+            ba = ba - p["E"] * (ba - np.arctan(ba))
+            fy = w * fy_cap * np.sin(p["C"] * np.arctan(ba))
+
             fxb, fyb = fx * c - fy * s, fx * s + fy * c
-            resist = 0.6 * p["cda"] * vx ** 2 + p["crr"] * m * G * (vx > 0.05)
+            resist = 0.6 * p["cda"] * vx * np.abs(vx) + p["crr"] * m * G * rolling
             ax = (fxb.sum(0) - resist) / m
             ay = fyb.sum(0) / m
             mz = (wx * fyb - wy * fxb).sum(0)
 
-            self.vx = np.maximum(self.vx + (ax + self.vy * self.r) * h, 0.0)
-            self.vy = self.vy + (ay - vx * self.r) * h
+            # the body frame turns by r*h: rotate exactly (an Euler step inflates speed in a
+            # spin); fades with fy, or a crawling turn would gain energy
+            ca, sa = np.cos(w * self.r * h), np.sin(w * self.r * h)
+            self.vx, self.vy = vx * ca + self.vy * sa + ax * h, self.vy * ca - vx * sa + ay * h
             self.r = self.r + mz / iz * h
 
-            # kinematic blend at walking pace
-            w = np.clip((self.vx - 2.0) / 3.0, 0.0, 1.0)
+            # pull towards kinematic rolling at walking pace, never harder than friction allows
+            pull = 1 - w ** (h / 0.01)  # same rate whatever the step size
             r_k = self.vx * np.tan(d) / L
-            self.vy = w * self.vy + (1 - w) * r_k * p["lr"]
-            self.r = w * self.r + (1 - w) * r_k
+            grip = (1 - w) * p["mu"] * G * h
+            grip_r = grip * np.sqrt(p["lf"] * p["lr"]) / p["yaw_k2"]
+            self.vy = self.vy + np.clip(pull * (r_k * p["lr"] - self.vy), -grip, grip)
+            self.r = self.r + np.clip(pull * (r_k - self.r), -grip_r, grip_r)
 
             k = h / p["susp_tau"]
             self.axf += (ax - self.axf) * k

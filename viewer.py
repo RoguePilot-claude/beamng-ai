@@ -143,7 +143,7 @@ def main():
         lines = []
         for i, d in enumerate(drivers):
             c = env.car
-            slip = np.degrees(np.arctan2(c.vy[i], max(c.vx[i], 1)))
+            slip = np.degrees(np.arctan2(c.vy[i], c.vx[i])) if np.hypot(c.vx[i], c.vy[i]) > 1 else 0.0
             lines.append(f"{'AI  ' if d == 'ai' else 'BASE'} {c.vx[i]*3.6:6.1f} km/h  slip {slip:5.1f} deg  "
                          f"lap {env.last_lap_time[i]:5.1f}s  best {best[i]:5.1f}s")
         lines.append(f"track seed {seed}  {t.length:.0f} m   [N]ew [R]estart [F]ollow [+/-] zoom [Space] pause")

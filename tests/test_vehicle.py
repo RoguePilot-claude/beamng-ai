@@ -121,7 +121,6 @@ def test_extreme_states_and_inputs_stay_finite():
     assert np.hypot(c.vx, c.vy).max() < 150 and np.abs(c.r).max() < 20
 
 
-@pytest.mark.xfail(strict=True, reason="low-speed kinematic blend looks at vx only, so it deletes a fast sideways slide")
 def test_sideways_slide_is_not_stopped_instantly():
     c = car(vx=3)
     c.vy[:] = 15
@@ -129,3 +128,56 @@ def test_sideways_slide_is_not_stopped_instantly():
     drive(c, 0, 0, 1)
     lost = before - np.hypot(c.vx, c.vy)[0]
     assert lost < 2 * G * DT  # tyres could not do more than ~1 g; 2 g allowed
+
+
+def test_spin_without_friction_keeps_its_course():
+    c = car(vx=15)
+    c.r[:] = 2
+    c.p["mu"][:], c.p["crr"][:], c.p["cda"][:] = 0.01, 0, 0
+    drive(c, 0, 0, 60)
+    vx = c.vx * np.cos(c.psi) - c.vy * np.sin(c.psi)
+    vy = c.vx * np.sin(c.psi) + c.vy * np.cos(c.psi)
+    assert np.hypot(vx - 15, vy)[0] < 0.6
+
+
+def test_car_can_slide_backwards_and_brakes_still_slow_it():
+    c = drive(car(vx=-10), 0, 0, 5)
+    assert -10 < c.vx[0] < -9
+    drive(c, 0, -1, 60)
+    assert c.vx[0] == pytest.approx(0, abs=0.05)
+
+
+def test_coasting_never_gains_speed():
+    n, rng = 1000, np.random.default_rng(12)
+    c = car(n, seed=13)
+    c.vx[:], c.vy[:], c.r[:] = rng.uniform(-10, 40, n), rng.uniform(-15, 15, n), rng.uniform(-3, 3, n)
+
+    def motion():
+        return np.sqrt(c.vx**2 + c.vy**2 + c.p["yaw_k2"] * c.r**2)
+    steer = rng.uniform(-1, 1, n)
+    for _ in range(100):
+        before = motion()
+        c.step(steer, np.zeros(n), DT)
+        assert (motion() - before).max() < 0.15  # the crawl blend can add ~0.11 m/s, whatever the step size
+
+
+def test_full_braking_stays_straight():
+    c = car(vx=30)
+    c.r[:] = 0.02  # small disturbance
+    drive(c, 0, -1, 80)
+    assert abs(np.degrees(c.psi[0])) < 5
+
+
+def test_pulls_away_at_full_lock_on_light_throttle():
+    assert drive(car(), 1, 0.2, 60).vx[0] > 1
+
+
+def test_front_wheel_drive_pulls():
+    c = car()
+    c.p["drive_front"][:] = 1
+    assert drive(c, 0, 0.5, 40).vx[0] > 3
+
+
+def test_tyre_parameters_stay_in_their_valid_range():
+    p = sample_params(5000, np.random.default_rng(0))
+    assert p["E"].max() <= 1 and p["fx_cap"].max() < 1

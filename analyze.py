@@ -38,9 +38,9 @@ class Recorder(RaceVecEnv):
 
     def step_wait(self):
         c, p = self.car, self.car.p
-        vx = np.maximum(c.vx, 1.0)
+        vx = np.maximum(np.abs(c.vx), 1.0)  # vx < 0 when sliding backwards
         ahead = self.bank.curvature[self.bank.idx(self.track_id[:, None], self.idx[:, None] + np.arange(26))]  # next 50 m
-        row = np.stack([c.vx, np.arctan2(c.vy, vx), c.delta - np.arctan2(c.vy + c.r * p["lf"], vx),
+        row = np.stack([c.vx, np.where(np.hypot(c.vx, c.vy) > 1, np.arctan2(c.vy, c.vx), 0.0), c.delta - np.arctan2(c.vy + c.r * p["lf"], vx),
                         -np.arctan2(c.vy - c.r * p["lr"], vx), self.e, self._actions[:, 0],
                         self._actions[:, 1], self.bank.curvature[self.bank.idx(self.track_id, self.idx)],
                         c.delta / p["steer_max"], ahead[np.arange(self.n), np.abs(ahead).argmax(1)]])

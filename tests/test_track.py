@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from helpers import circle
-from track import SPACING, Track, TrackBank
+from track import NARROW, SPACING, TIGHT, Track, TrackBank, training_tracks
 
 
 @pytest.fixture(scope="module")
@@ -68,3 +68,41 @@ def test_bank_index_wraps_within_its_own_track():
     assert bank.idx(1, 0) == a.n
     assert bank.idx(1, b.n) == a.n and bank.idx(1, -1) == a.n + b.n - 1
     assert bank.idx(0, 5 * a.n + 3) == 3 and bank.idx(0, -1) == a.n - 1
+
+
+def test_default_training_tracks_are_the_run2_tracks():
+    rng = np.random.default_rng(0)
+    old = [Track.random(rng) for _ in range(10)]
+    old += [t.mirrored() for t in old]
+    for a, b in zip(training_tracks(np.random.default_rng(0), 20), old, strict=True):
+        assert a.half_width == b.half_width
+        np.testing.assert_array_equal(a.points, b.points)
+        np.testing.assert_array_equal(a.curvature, b.curvature)
+
+
+@pytest.fixture(scope="module")
+def mix():
+    return training_tracks(np.random.default_rng(5), 200, narrow_tight=0.3)
+
+
+def test_training_mix_has_the_promised_share(mix):
+    assert len(mix) == 200
+    special = mix[70:100] + mix[170:]
+    assert all(t.half_width < NARROW and 12 <= t.min_radius < TIGHT for t in special)
+    ordinary = mix[:70] + mix[100:170]
+    assert np.mean([t.narrow_tight for t in ordinary]) < 0.15
+    assert np.mean([t.half_width for t in ordinary]) == pytest.approx(5.25, abs=0.25)
+
+
+def test_training_mix_is_drivable(mix):
+    for t in mix:
+        normal = np.stack([-np.sin(t.heading), np.cos(t.heading)], 1)
+        centre = np.roll(t.points, -1, 0) - t.points
+        for side in (1, -1):  # a folded edge runs backwards relative to the centreline
+            edge = t.points + side * t.half_width * normal
+            assert (((np.roll(edge, -1, 0) - edge) * centre).sum(1) > 0).all()
+        d = np.linalg.norm(t.points[:, None] - t.points[None], axis=2)
+        i = np.arange(t.n)
+        along = np.abs(i[:, None] - i[None])
+        along = np.minimum(along, t.n - along) * SPACING
+        assert d[along > 60].min() > 2 * t.half_width  # two parts of the road never overlap

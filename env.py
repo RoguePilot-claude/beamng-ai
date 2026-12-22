@@ -8,7 +8,7 @@ import numpy as np
 import gymnasium as gym
 from stable_baselines3.common.vec_env import VecEnv
 
-from track import Track, TrackBank, SPACING
+from track import TrackBank, SPACING, training_tracks
 from vehicle import VehicleBatch, sample_params
 
 LOOK = np.array([4, 8, 12, 16, 22, 28, 36, 45, 55, 70, 85, 100, 120, 145], dtype=float)  # metres ahead
@@ -18,11 +18,11 @@ DT = 0.05  # 20 Hz control
 
 class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
-                 max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0):
+                 max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
+                 narrow_tight=0.0):
         self.rng = np.random.default_rng(seed)
         if not tracks:
-            half = [Track.random(self.rng) for _ in range((n_tracks + 1) // 2)]
-            tracks = half + [t.mirrored() for t in half]
+            tracks = training_tracks(self.rng, n_tracks, narrow_tight)
         self.bank = TrackBank(tracks)
         self.off_margin = off_margin  # metres the car's centre may go past the road edge
         self.randomize, self.rand_scale = randomize, rand_scale

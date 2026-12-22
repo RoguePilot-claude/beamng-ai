@@ -8,6 +8,7 @@ import json
 import numpy as np
 
 SPACING = 2.0  # metres between centreline samples
+NARROW, TIGHT = 4.6, 20.0  # half-width and bend radius (m) below which a track counts as narrow / tight
 
 
 def _resample_closed(pts, spacing=SPACING):
@@ -57,6 +58,23 @@ class Track:
             pts = pts[::-1]  # clockwise and anticlockwise
         return cls(pts, rng.uniform(4.0, 6.5), name or f"rand{rng.integers(1e9)}")
 
+    @property
+    def min_radius(self):
+        return 1.0 / np.abs(self.curvature).max()
+
+    @property
+    def narrow_tight(self):
+        return self.half_width < NARROW and self.min_radius < TIGHT
+
+    @classmethod
+    def random_narrow_tight(cls, rng):
+        """A random track with a 12-20 m bend (in its mirror image too) on a narrow road."""
+        while True:
+            t = cls.random(rng)
+            t.half_width = float(rng.uniform(4.0, NARROW))
+            if min(t.min_radius, t.mirrored().min_radius) >= 12 and t.narrow_tight and t.mirrored().narrow_tight:
+                return t
+
     def mirrored(self):
         """Same track flipped left-right, so training sees equal lefts and rights."""
         return Track(self.points * [1, -1], self.half_width, self.name + "_mirror")
@@ -71,6 +89,18 @@ class Track:
         with open(path, "w") as f:
             json.dump({"name": self.name, "half_width": self.half_width,
                        "points": self.points.round(3).tolist()}, f)
+
+
+def training_tracks(rng, n, narrow_tight=0.0):
+    """n tracks, half of them mirror images; the given share is narrow with tight bends.
+
+    0.0 draws exactly the tracks used for run1 and run2. The rest are ordinary random
+    tracks, about 3% of which happen to be narrow and tight as well.
+    """
+    half = (n + 1) // 2
+    k = int(round(half * narrow_tight))
+    base = [Track.random(rng) for _ in range(half - k)] + [Track.random_narrow_tight(rng) for _ in range(k)]
+    return base + [t.mirrored() for t in base]
 
 
 class TrackBank:

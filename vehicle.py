@@ -44,6 +44,7 @@ PARAMS = {
 }
 
 
+LIMITS = {"E": 1.0, "fx_cap": 0.99}  # hard upper limits, whatever the randomisation scale
 SLOTS = 64  # random numbers drawn per car, so adding a parameter leaves the others unchanged
 
 
@@ -56,6 +57,8 @@ def sample_params(n, rng=None, randomize=True, scale=1.0):
             p[k] = base * (1.0 + scale * frac * u[:, i])
         else:
             p[k] = np.full(n, base)
+        if k in LIMITS:
+            p[k] = np.minimum(p[k], LIMITS[k])
     return p
 
 
@@ -145,8 +148,13 @@ class VehicleBatch:
             r_k = self.vx * np.tan(d) / L
             grip = (1 - w) * p["mu"] * G * h
             grip_r = grip * np.sqrt(p["lf"] * p["lr"]) / p["yaw_k2"]
+            e0 = self.vx ** 2 + self.vy ** 2 + p["yaw_k2"] * self.r ** 2
             self.vy = self.vy + np.clip(pull * (r_k * p["lr"] - self.vy), -grip, grip)
             self.r = self.r + np.clip(pull * (r_k - self.r), -grip_r, grip_r)
+            # the pull may turn forward speed into sideways and yaw motion, but not create energy
+            e1 = self.vx ** 2 + self.vy ** 2 + p["yaw_k2"] * self.r ** 2
+            keep = np.where((w < 1) & (e1 > e0), np.sqrt(e0 / np.maximum(e1, 1e-12)), 1.0)
+            self.vx, self.vy, self.r = self.vx * keep, self.vy * keep, self.r * keep
 
             k = h / p["susp_tau"]
             self.axf += (ax - self.axf) * k

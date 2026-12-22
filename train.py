@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--tracks", type=int, default=200)
     ap.add_argument("--narrow-tight", type=float, default=0.0,
                     help="share of tracks that are narrow with tight bends, e.g. 0.3 (use with --tracks 2000)")
+    ap.add_argument("--standing-start", type=float, default=0.0,
+                    help="share of episodes that begin at rest, e.g. 0.1")
     ap.add_argument("--name", default="run1")
     ap.add_argument("--resume", default=None)
     ap.add_argument("--seed", type=int, default=0)
@@ -60,7 +62,8 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     env = VecMonitor(RaceVecEnv(n_envs=args.envs, n_tracks=args.tracks, seed=args.seed,
-                                rand_scale=args.rand_scale, narrow_tight=args.narrow_tight))
+                                rand_scale=args.rand_scale, narrow_tight=args.narrow_tight,
+                                standing_start=args.standing_start))
     if args.resume:
         model = PPO.load(args.resume, env=env, device="cpu")
     else:

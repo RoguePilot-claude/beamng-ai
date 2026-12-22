@@ -19,7 +19,7 @@ DT = 0.05  # 20 Hz control
 class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
                  max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
-                 narrow_tight=0.0):
+                 narrow_tight=0.0, standing_start=0.0):
         self.rng = np.random.default_rng(seed)
         if not tracks:
             tracks = training_tracks(self.rng, n_tracks, narrow_tight)
@@ -27,6 +27,7 @@ class RaceVecEnv(VecEnv):
         self.off_margin = off_margin  # metres the car's centre may go past the road edge
         self.randomize, self.rand_scale = randomize, rand_scale
         self.random_start = random_start
+        self.standing_start = standing_start  # share of random starts that begin at rest
         self.max_steps = max_steps
         self.n = n_envs
         self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale))
@@ -102,6 +103,8 @@ class RaceVecEnv(VecEnv):
         c.y[mask] = self.bank.points[gi, 1] + np.cos(hd) * off
         c.psi[mask] = hd + (rng.uniform(-0.15, 0.15, k) if self.random_start else 0)
         c.vx[mask] = rng.uniform(0, 25, k) if self.random_start else 0.0
+        if self.random_start and self.standing_start > 0:  # no extra draws when off, so old runs repeat
+            c.vx[mask] = np.where(rng.random(k) < self.standing_start, 0.0, c.vx[mask])
         for a in ("vy", "r", "delta", "axf", "ayf"):
             getattr(c, a)[mask] = 0.0
         c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale))

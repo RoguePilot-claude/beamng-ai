@@ -159,7 +159,7 @@ def test_coasting_never_gains_speed():
     for _ in range(100):
         before = motion()
         c.step(steer, np.zeros(n), DT)
-        assert (motion() - before).max() < 0.2  # the crawl blend adds up to ~0.15 m/s near 3 m/s, whatever the step size
+        assert (motion() - before).max() < 0.001
 
 
 def test_full_braking_stays_straight():
@@ -179,9 +179,10 @@ def test_front_wheel_drive_pulls():
     assert drive(c, 0, 0.5, 40).vx[0] > 3
 
 
-def test_tyre_parameters_stay_in_their_valid_range():
-    p = sample_params(5000, np.random.default_rng(0))
-    assert p["E"].max() <= 1 and p["fx_cap"].max() < 1
+@pytest.mark.parametrize("scale", [1.0, 3.0])
+def test_tyre_parameters_stay_in_their_valid_range(scale):
+    p = sample_params(5000, np.random.default_rng(0), scale=scale)
+    assert p["E"].max() <= 1 and p["fx_cap"].max() <= 0.99
 
 
 def test_adding_a_parameter_does_not_change_the_cars(monkeypatch):

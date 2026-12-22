@@ -249,3 +249,12 @@ def test_baseline_controls_stay_finite_when_sliding_backwards(speed):
     place(env, 0, 10, vx=speed)
     act = Baseline(env).act()
     assert np.isfinite(act).all() and (np.abs(act[:, 0]) <= 1).all()
+
+
+def test_standing_start_share():
+    kw = dict(n_envs=4000, tracks=[circle()], seed=2)
+    assert (RaceVecEnv(**kw).reset()[:, 0] > 0.05).mean() > 0.9
+    env = RaceVecEnv(**kw, standing_start=0.1)
+    env.reset()
+    assert (env.car.vx == 0).mean() == pytest.approx(0.1, abs=0.02)
+    assert env.car.vx[env.car.vx > 0].mean() == pytest.approx(12.5, abs=0.5)

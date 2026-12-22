@@ -37,7 +37,8 @@ class RaceVecEnv(VecEnv):
         self.prev_act = np.zeros((n_envs, 2))
         self.delay = z(bool)
         self.ep_ret, self.ep_progress, self.ep_vmax = z(), z(), z()
-        self.lap_start = z(int)
+        self.lap_start, self.lap_max = z(int), z(int)     # step the lap began; most laps reached
+        self.lap_timed = z(bool)                          # False until a mid-track start reaches the line
         self.last_lap_time = np.full(n_envs, np.nan)
         self.render_mode = None
         obs_space = gym.spaces.Box(-np.inf, np.inf, (OBS_DIM,), np.float32)
@@ -112,6 +113,9 @@ class RaceVecEnv(VecEnv):
         self.ep_progress[mask] = 0
         self.ep_vmax[mask] = 0
         self.lap_start[mask] = 0
+        self.lap_max[mask] = 0
+        self.lap_timed[mask] = loc == 0
+        self.last_lap_time[mask] = np.nan
         self._project(mask)
 
     def reset(self):
@@ -124,7 +128,6 @@ class RaceVecEnv(VecEnv):
     def step_wait(self):
         act = self._actions
         applied = np.where(self.delay[:, None], self.prev_act, act)  # ~1 step latency for half the cars
-        lap_before = self.idx // self.bank.size[self.track_id]
         s0 = self.s.copy()
         self.car.step(applied[:, 0], applied[:, 1], DT)
         self._project()
@@ -151,10 +154,13 @@ class RaceVecEnv(VecEnv):
         done = term | trunc
 
         lap_now = self.idx // self.bank.size[self.track_id]
-        new_lap = lap_now > lap_before
+        new_lap = lap_now > self.lap_max  # sliding back over the line does not count again
         if new_lap.any():
-            self.last_lap_time[new_lap] = (self.steps[new_lap] - self.lap_start[new_lap]) * DT
+            full = new_lap & self.lap_timed
+            self.last_lap_time[full] = (self.steps[full] - self.lap_start[full]) * DT
             self.lap_start[new_lap] = self.steps[new_lap]
+            self.lap_max[new_lap] = lap_now[new_lap]
+            self.lap_timed[new_lap] = True
 
         self.prev_act = act.copy()
         self.ep_ret += rew

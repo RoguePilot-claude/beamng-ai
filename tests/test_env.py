@@ -139,33 +139,35 @@ def test_full_lap_time_is_right():
     assert env.last_lap_time[0] == pytest.approx(k * DT)
 
 
-@pytest.mark.xfail(strict=True, reason="lap counter compares laps with the previous step, not the best so far")
 def test_recrossing_the_line_is_not_a_second_lap():
     t = circle()
     env = make_env([t])
-    place(env, 0, t.n)
-    env.steps[0] = 500
-    env.last_lap_time[0] = 25.0
-    env.lap_start[0] = 500
-    place(env, 0, t.n - 1)  # slides back over the line...
-    step(env)
-    place(env, 0, t.n - 1, 0, vx=20)  # ...and crosses it again
-    for _ in range(5):
-        step(env)
-    assert env.idx[0] >= t.n and env.last_lap_time[0] == 25.0
+    for _ in range(2):  # cross the line, get put back behind it, cross again
+        place(env, 0, t.n - 1, vx=20)
+        for _ in range(5):
+            step(env)
+        assert env.idx[0] >= t.n
+        first = env.last_lap_time[0] if env.steps[0] == 5 else first
+    assert np.isfinite(first) and env.last_lap_time[0] == first
 
 
-@pytest.mark.xfail(strict=True, reason="with random_start the first, partial lap is stored as a full lap time")
-def test_partial_lap_is_not_a_lap_time():
+def test_partial_first_lap_is_not_timed_but_the_next_lap_is():
     t = circle()
-    env = make_env([t])
-    place(env, 0, t.n - 5, vx=20)
-    for _ in range(20):
-        step(env)
-    assert env.idx[0] >= t.n and np.isnan(env.last_lap_time[0])
+    env = RaceVecEnv(n_envs=1, tracks=[t], seed=1, randomize=False, max_steps=10**9)
+    env.reset()
+    assert 0 < env.idx[0] < t.n
+    place(env, 0, env.idx[0])  # keep the mid-track start, but stationary and centred
+    ctl, crossed = Baseline(env, lat_g=0.4), None
+    for k in range(1, 2000):
+        assert not step(env, ctl.act()[0])[2][0]
+        if crossed is None and env.idx[0] >= t.n:
+            assert np.isnan(env.last_lap_time[0])
+            crossed = k
+        if env.idx[0] >= 2 * t.n:
+            break
+    assert env.last_lap_time[0] == pytest.approx((k - crossed) * DT)
 
 
-@pytest.mark.xfail(strict=True, reason="_reset_envs does not clear last_lap_time")
 def test_reset_clears_last_lap_time():
     env = make_env([circle()])
     env.last_lap_time[0] = 30.0

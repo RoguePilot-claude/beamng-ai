@@ -51,6 +51,10 @@ def main():
                     help="share of tracks that are narrow with tight bends, e.g. 0.3 (use with --tracks 2000)")
     ap.add_argument("--standing-start", type=float, default=0.0,
                     help="share of episodes that begin at rest, e.g. 0.1")
+    ap.add_argument("--obs-delay-ms", type=float, default=0.0,
+                    help="measurement delay, on top of the 0 or 50 ms control lag")
+    ap.add_argument("--obs-delay-spread-ms", type=float, default=0.0,
+                    help="each episode draws obs-delay +/- this (never below 0)")
     ap.add_argument("--name", default="run1")
     ap.add_argument("--resume", default=None)
     ap.add_argument("--seed", type=int, default=0)
@@ -63,7 +67,9 @@ def main():
 
     env = VecMonitor(RaceVecEnv(n_envs=args.envs, n_tracks=args.tracks, seed=args.seed,
                                 rand_scale=args.rand_scale, narrow_tight=args.narrow_tight,
-                                standing_start=args.standing_start))
+                                standing_start=args.standing_start,
+                                obs_delay=args.obs_delay_ms / 1000,
+                                obs_delay_spread=args.obs_delay_spread_ms / 1000))
     if args.resume:
         model = PPO.load(args.resume, env=env, device="cpu")
     else:

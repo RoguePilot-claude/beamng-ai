@@ -4,6 +4,8 @@ Observations use only things BeamNGpy can give us (position, velocity, heading,
 steering angle, road geometry), so a trained policy can drive BeamNG unchanged.
 Actions: [steer, pedal] in [-1, 1].
 """
+from types import SimpleNamespace
+
 import numpy as np
 import gymnasium as gym
 from stable_baselines3.common.vec_env import VecEnv
@@ -14,12 +16,13 @@ from vehicle import VehicleBatch, sample_params
 LOOK = np.array([4, 8, 12, 16, 22, 28, 36, 45, 55, 70, 85, 100, 120, 145], dtype=float)  # metres ahead
 OBS_DIM = 10 + 3 * len(LOOK)
 DT = 0.05  # 20 Hz control
+MEASURED = ("x", "y", "psi", "vx", "vy", "r", "delta")  # what the policy sees of the car
 
 
 class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
                  max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
-                 narrow_tight=0.0, standing_start=0.0):
+                 narrow_tight=0.0, standing_start=0.0, obs_delay=0.0, obs_delay_spread=0.0):
         self.rng = np.random.default_rng(seed)
         if not tracks:
             tracks = training_tracks(self.rng, n_tracks, narrow_tight)
@@ -29,6 +32,12 @@ class RaceVecEnv(VecEnv):
         self.random_start = random_start
         self.standing_start = standing_start  # share of random starts that begin at rest
         self.max_steps = max_steps
+        # measurements arrive obs_delay +/- obs_delay_spread seconds late, fixed per car and
+        # episode; this comes on top of the control lag (self.delay)
+        self.obs_delay_range = (max(obs_delay - obs_delay_spread, 0.0), obs_delay + obs_delay_spread)
+        self.obs_lag = np.zeros(n_envs)  # in control steps
+        depth = int(np.ceil(self.obs_delay_range[1] / DT - 1e-9)) + 1
+        self.history = np.zeros((depth, len(MEASURED), n_envs))  # newest first
         self.n = n_envs
         self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale))
         z = lambda dt=float: np.zeros(n_envs, dtype=dt)
@@ -51,26 +60,40 @@ class RaceVecEnv(VecEnv):
     def _project(self, mask=None):
         """Find nearest centreline point near the previous index; update idx, s, e."""
         ids = np.arange(self.n) if mask is None else np.flatnonzero(mask)
+        self.idx[ids], self.s[ids], self.e[ids] = self._locate(ids, self.car.x[ids], self.car.y[ids])
+
+    def _locate(self, ids, x, y):
         cand = self.idx[ids, None] + np.arange(-6, 20)[None]
         g = self.bank.idx(self.track_id[ids, None], cand)
         pts = self.bank.points[g]
-        pos = np.stack([self.car.x[ids], self.car.y[ids]], 1)[:, None]
+        pos = np.stack([x, y], 1)[:, None]
         best = np.argmin(((pts - pos) ** 2).sum(-1), axis=1)
         new_idx = cand[np.arange(len(ids)), best]
         gi = self.bank.idx(self.track_id[ids], new_idx)
         hd = self.bank.heading[gi]
         rel = pos[:, 0] - self.bank.points[gi]
         along = rel[:, 0] * np.cos(hd) + rel[:, 1] * np.sin(hd)
-        self.idx[ids] = new_idx
-        self.s[ids] = new_idx * SPACING + along
-        self.e[ids] = -rel[:, 0] * np.sin(hd) + rel[:, 1] * np.cos(hd)
+        return new_idx, new_idx * SPACING + along, -rel[:, 0] * np.sin(hd) + rel[:, 1] * np.cos(hd)
+
+    def _measured(self):
+        """Car state, centreline index and offset as the policy sees them, possibly late."""
+        if self.obs_delay_range[1] <= 0:
+            return self.car, self.idx, self.e
+        fresh = self.steps == 0  # a new episode has no past (and callers may have moved the car)
+        self.history[:, :, fresh] = np.stack([getattr(self.car, k)[fresh] for k in MEASURED])
+        i = np.minimum(self.obs_lag.astype(int), len(self.history) - 2)
+        w, cars = self.obs_lag - i, np.arange(self.n)
+        late = (1 - w) * self.history[i, :, cars].T + w * self.history[i + 1, :, cars].T
+        c = SimpleNamespace(**dict(zip(MEASURED, late)))
+        idx, _, e = self._locate(cars, c.x, c.y)
+        return c, idx, e
 
     def _obs(self):
-        c = self.car
-        gi = self.bank.idx(self.track_id, self.idx)
+        c, idx, e = self._measured()
+        gi = self.bank.idx(self.track_id, idx)
         hw = self.bank.half_width[self.track_id]
         herr = np.angle(np.exp(1j * (c.psi - self.bank.heading[gi])))
-        ahead = self.idx[:, None] + np.round(LOOK / SPACING).astype(int)[None]
+        ahead = idx[:, None] + np.round(LOOK / SPACING).astype(int)[None]
         ga = self.bank.idx(self.track_id[:, None], ahead)
         d = self.bank.points[ga] - np.stack([c.x, c.y], 1)[:, None]
         cp, sp = np.cos(c.psi)[:, None], np.sin(c.psi)[:, None]
@@ -79,7 +102,7 @@ class RaceVecEnv(VecEnv):
         obs = np.concatenate([
             np.stack([c.vx / 30, c.vy / 5, c.r / 1.5, c.delta / 0.55,
                       self.prev_act[:, 0], self.prev_act[:, 1],
-                      self.e / hw, np.sin(herr), np.cos(herr), hw / 6], 1),
+                      e / hw, np.sin(herr), np.cos(herr), hw / 6], 1),
             px / 100, np.clip(py / 30, -3, 3), np.clip(self.bank.curvature[ga] * 25, -3, 3),
         ], 1)
         if self.randomize:
@@ -109,6 +132,8 @@ class RaceVecEnv(VecEnv):
             getattr(c, a)[mask] = 0.0
         c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale))
         self.delay[mask] = (rng.random(k) < 0.5) if self.randomize else False
+        if self.obs_delay_range[1] > 0:  # no extra draws when off, so old runs repeat
+            self.obs_lag[mask] = rng.uniform(*self.obs_delay_range, k) / DT
         self.prev_act[mask] = 0.0
         self.steps[mask] = 0
         self.slow_steps[mask] = 0
@@ -135,6 +160,9 @@ class RaceVecEnv(VecEnv):
         self.car.step(applied[:, 0], applied[:, 1], DT)
         self._project()
         self.steps += 1
+        if self.obs_delay_range[1] > 0:
+            self.history = np.roll(self.history, 1, axis=0)
+            self.history[0] = [getattr(self.car, k) for k in MEASURED]
 
         ds = self.s - s0
         hw = self.bank.half_width[self.track_id]

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from baseline import Baseline
-from env import DT, LOOK, OBS_DIM, RaceVecEnv
+from env import DT, LOOK, MEASURED, OBS_DIM, RaceVecEnv
 from helpers import circle, exact_mirror, make_env, place, step
 from track import SPACING, Track
 
@@ -258,3 +258,71 @@ def test_standing_start_share():
     env.reset()
     assert (env.car.vx == 0).mean() == pytest.approx(0.1, abs=0.02)
     assert env.car.vx[env.car.vx > 0].mean() == pytest.approx(12.5, abs=0.5)
+
+
+def rollout(steps=80, **kw):
+    """Random driving; returns the env, every observation and the true state behind each."""
+    env = RaceVecEnv(n_envs=32, n_tracks=4, seed=5, randomize=False, **kw)
+    rng, obs, states = np.random.default_rng(0), [env.reset()], []
+    for t in range(steps):
+        states.append([getattr(env.car, k).copy() for k in MEASURED])
+        env.step_async(rng.uniform(-0.3, 1, (32, 2)) * [0.3, 1])
+        obs.append(env.step_wait()[0])
+    return env, np.array(obs), np.array(states)
+
+
+def test_obs_delay_off_changes_nothing():
+    _, a, _ = rollout()
+    _, b, _ = rollout(obs_delay=0.0, obs_delay_spread=0.0)
+    np.testing.assert_array_equal(a, b)
+
+
+@pytest.mark.parametrize("ms", [25, 50, 75, 120])
+def test_obs_delay_shows_the_interpolated_past(ms):
+    env = make_env(random_tracks(6), obs_delay=ms / 1000)
+    ctl, past = Baseline(env, lat_g=0.4), []
+    for t in range(60):
+        past.append(np.array([getattr(env.car, k).copy() for k in MEASURED]))
+        env.step_async(ctl.act())
+        obs, _, done, _ = env.step_wait()
+        assert not done.any()
+        if t < 4:
+            continue
+        now = np.array([getattr(env.car, k) for k in MEASURED])
+        seq = [now] + past[::-1]
+        i, w = int(ms // 50), ms % 50 / 50
+        late = (1 - w) * seq[i] + w * seq[i + 1]
+        twin = make_env(env.bank.tracks)  # an undelayed car put in the late state
+        for k, v in zip(MEASURED, late):
+            getattr(twin.car, k)[:] = v
+        twin.idx[:] = env.idx
+        twin._project()
+        twin.prev_act[:] = env.prev_act
+        np.testing.assert_allclose(obs, twin._obs(), atol=1e-5)
+
+
+def test_obs_delay_range_and_fresh_episodes():
+    kw = dict(n_envs=2000, tracks=[circle()], seed=3, randomize=False)
+    env = RaceVecEnv(**kw, obs_delay=0.04, obs_delay_spread=0.02)
+    first = env.reset()
+    lag = env.obs_lag * DT
+    assert lag.min() == pytest.approx(0.02, abs=1e-3) and lag.max() == pytest.approx(0.06, abs=1e-3)
+    np.testing.assert_allclose(first[:, 0] * 30, env.car.vx, atol=1e-4)  # nothing old to show yet
+    place(env, 0, 10, offset=9.0)  # crash one car: its next episode must not see the last one
+    obs, _, done, _ = step(env)
+    assert done[0] and obs[0, 0] * 30 == pytest.approx(env.car.vx[0], abs=1e-3)
+    assert RaceVecEnv(**kw, obs_delay=0.01, obs_delay_spread=0.05).obs_delay_range == pytest.approx((0, 0.06))
+
+
+def test_obs_delay_leaves_rewards_and_endings_alone():
+    t, rng = [circle()], np.random.default_rng(1)
+    a, b = make_env(t, n=16), make_env(t, n=16, obs_delay=0.05)
+    live = np.ones(16, bool)
+    for _ in range(100):
+        act = rng.uniform(-1, 1, (16, 2)) * [0.4, 1]
+        a.step_async(act)
+        b.step_async(act)
+        (_, ra, da, _), (_, rb, db, _) = a.step_wait(), b.step_wait()
+        np.testing.assert_array_equal(ra[live], rb[live])
+        np.testing.assert_array_equal(da[live], db[live])
+        live &= ~da

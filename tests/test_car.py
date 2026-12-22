@@ -181,12 +181,8 @@ def test_commands_reach_the_car_as_the_fitter_assumes(lag):
     for a in zip(steer, pedal):
         got.append(env._commands_in_force(np.tile(a, (4, 1)))[:, :, 2])
         env.steps += 1
-    # a release after a release: the fitter calls it a brake release, here it keeps its pedal.
-    # The command is 0 before and after, so only compare what the car feels
     want = calibrate_rule(np.arange(n) * DT, steer, pedal, lag)
-    np.testing.assert_array_equal(np.array(got)[8:, :, 0], want[8:, :, 0])
-    same = np.isclose(np.array(got)[8:, :, 1], want[8:, :, 1]).mean()
-    assert same == 1, f"pedal agrees in {same:.1%} of substeps"
+    np.testing.assert_array_equal(np.array(got)[8:], want[8:])  # before that, the start-up differs
 
 
 def test_steering_starts_to_move_after_its_delay():

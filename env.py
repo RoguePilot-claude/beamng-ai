@@ -41,7 +41,6 @@ class RaceVecEnv(VecEnv):
             self.cmd_lag = {k: np.zeros(n_envs) for k in cmd_delay}
             self.cmds = np.zeros((depth, 2, n_envs))      # steer and pedal commands, newest first
             self.cmd_from = np.full((depth, 2, n_envs), -1.0)  # episode time each takes effect
-            self.pedal_side = np.zeros(n_envs)            # last pedal that was pressed: + throttle, - brake
         self.standing_start = standing_start  # share of random starts that begin at rest
         self.max_steps = max_steps
         # measurements arrive obs_delay +/- obs_delay_spread seconds late, fixed per car and
@@ -150,7 +149,6 @@ class RaceVecEnv(VecEnv):
                 self.cmd_lag[name][mask] = np.maximum(lag, 0.0)
             self.cmds[:, :, mask] = 0.0
             self.cmd_from[:, :, mask] = -1.0
-            self.pedal_side[mask] = 0.0
         if self.obs_delay_range[1] > 0:  # no extra draws when off, so old runs repeat
             self.obs_lag[mask] = rng.uniform(*self.obs_delay_range, k) / DT
         self.prev_act[mask] = 0.0
@@ -180,10 +178,9 @@ class RaceVecEnv(VecEnv):
         never overtake each other, and timing is judged at the middle of each substep.
         """
         now, pedal = self.steps * DT, act[:, 1]
-        # a release straight after a reset has nothing to release; the fitter then uses the brake
-        self.pedal_side = np.where(pedal != 0, pedal, self.pedal_side)
-        lag = np.stack([self.cmd_lag["steer"], np.where(self.pedal_side > 0, self.cmd_lag["throttle"],
-                                                        self.cmd_lag["brake"])])
+        side = np.where(pedal != 0, pedal, self.cmds[0, 1])  # a repeated 0 counts as brake
+        lag = np.stack([self.cmd_lag["steer"],
+                        np.where(side > 0, self.cmd_lag["throttle"], self.cmd_lag["brake"])])
         self.cmds = np.roll(self.cmds, 1, axis=0)
         self.cmd_from = np.roll(self.cmd_from, 1, axis=0)
         self.cmds[0] = act.T

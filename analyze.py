@@ -133,6 +133,8 @@ def analyse(tracks, model, randomize, off_margin, csv_path=None):
     hw = np.array([t.half_width for t in tracks])
     for name, sgn in (("left", 1), ("right", -1)):
         m = live & (c["curv"] * sgn > CORNER)
+        if not m.any():
+            continue  # nobody got as far as such a corner
         km = (c["v"] * m).sum() * DT / 1000
         nf = sum(f["corner"] == name for f in fails)
         inside = (c["e"] * sgn / hw)[m]

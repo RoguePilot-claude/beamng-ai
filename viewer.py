@@ -15,7 +15,7 @@ import numpy as np
 import pygame
 
 from baseline import SteadyBaseline
-from car import add_car_arguments, car_from_args, car_mismatch
+from car import add_car_arguments, car_from_args, env_options, mismatch
 from env import RaceVecEnv, DT
 from track import Track
 
@@ -27,11 +27,11 @@ def newest_model():
     return max(files, key=os.path.getmtime) if files else None
 
 
-def make_env(seed, n_cars, car=None):
+def make_env(seed, n_cars, options=None):
     rng = np.random.default_rng(seed)
     env = RaceVecEnv(n_envs=n_cars, tracks=[Track.random(rng)], seed=seed,
                      randomize=False, random_start=False, max_steps=10**9,
-                     car_params=car["params"] if car else None)
+                     **(options or {}))
     env.reset()
     return env
 
@@ -45,6 +45,7 @@ def main():
     add_car_arguments(ap)
     args = ap.parse_args()
     car = car_from_args(args)
+    options = env_options(car, args)
 
     model = None
     if not args.baseline:
@@ -53,7 +54,7 @@ def main():
         if not path:
             raise SystemExit("no model found; train one or use --baseline")
         print("model:", path)
-        if warning := car_mismatch(path, car):
+        if warning := mismatch(path, car, (args.obs_delay_ms / 1000, args.obs_delay_spread_ms / 1000)):
             print(warning)
         model = PPO.load(path, device="cpu")
     drivers = (["ai", "base"] if args.compare and model else ["ai"] if model else ["base"])
@@ -64,7 +65,7 @@ def main():
     clock = pygame.time.Clock()
 
     seed = args.seed
-    env = make_env(seed, len(drivers), car)
+    env = make_env(seed, len(drivers), options)
     base = SteadyBaseline(env)
     follow, zoom, paused = True, 4.0, False
     trails = [[] for _ in drivers]
@@ -78,7 +79,7 @@ def main():
             if ev.type == pygame.KEYDOWN:
                 if ev.key in (pygame.K_n, pygame.K_r):
                     seed += ev.key == pygame.K_n
-                    env = make_env(seed, len(drivers), car)
+                    env = make_env(seed, len(drivers), options)
                     base = SteadyBaseline(env)
                     trails = [[] for _ in drivers]
                     best = [np.inf] * len(drivers)

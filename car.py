@@ -1,7 +1,8 @@
 """Fitted cars (calibrate.py's output JSON) and the record saved next to each model.
 
-A car is {"name", "sha256", "params": {name: (centre, fraction)}}, with params laid
-out like vehicle.PARAMS. car=None everywhere means the built-in car.
+A car is {"name", "sha256", "params": {name: (centre, fraction)}, "cmd_delay": {channel:
+(centre, spread) in s}, ...}, with params laid out like vehicle.PARAMS. car=None
+everywhere means the built-in car with its 0 or 50 ms control lag.
 """
 import datetime
 import hashlib
@@ -15,6 +16,8 @@ import sys
 from vehicle import LIMITS, PARAMS
 
 RECORD = "training.json"
+CHANNELS = ("steer", "brake", "throttle")
+MAX_DELAY = 0.5  # s; calibrate.py never gives more
 
 # Sane limits for the whole range, centre * (1 +/- fraction). Deliberately wide: they
 # catch wrong units and broken fits, not unusual cars.
@@ -71,7 +74,33 @@ def _check(suggested):
     return bad
 
 
-def load_car(path, allow_poor_fit=False):
+def _command_delay(d):
+    """{channel: (centre, spread)}, {channel: status} and problems, from calibrate.py's command_delay."""
+    q = d.get("command_delay")
+    used = q.get("used_s") if isinstance(q, dict) else None
+    if not isinstance(used, dict):
+        return {}, {}, ["command_delay.used_s is missing: refit with the current calibrate.py"]
+    bad = [f"command_delay: unknown channel {k}" for k in used if k not in CHANNELS]
+    by = q.get("by_channel") if isinstance(q.get("by_channel"), dict) else {}
+    given = CHANNELS if q.get("status") == "given" else tuple(q.get("given_s") or ())
+    delay, status = {}, {}
+    for k in CHANNELS:
+        v = used.get(k)
+        if not (_number(v) and 0 <= v <= MAX_DELAY):
+            bad.append(f"command_delay.used_s: {k} should be 0 to {MAX_DELAY:g} seconds, got {v!r}")
+            continue
+        o = by.get(k) if isinstance(by.get(k), dict) else {}
+        status[k] = "given" if k in given else o.get("status", "cannot_tell")
+        two_sd = 2 * o["sd"] if _number(o.get("sd")) else 0.0
+        # how far off it may be: at least one 10 ms physics step, and more the less the log could tell
+        spread = {"given": 0.010, "measured": min(max(0.010, two_sd), 0.025),
+                  "rough": min(max(0.025, two_sd), 0.050)}.get(status[k], 0.060)
+        delay[k] = (float(v), spread)
+    return delay, status, bad
+
+
+def load_car(path, allow_poor_fit=False, allow_synthetic=False):
+    """allow_synthetic is for the tests only: it has no command-line option on purpose."""
     try:
         with open(path, "rb") as f:
             raw = f.read()
@@ -80,7 +109,11 @@ def load_car(path, allow_poor_fit=False):
         raise CarError(f"cannot read car file {path}: {err}") from None
     if not isinstance(d, dict):
         raise CarError(f"car file {path}: not a calibrate.py result")
+    if "SYNTHETIC" in d and not allow_synthetic:
+        raise CarError(f"car file {path} is SYNTHETIC, made from a fake car for tests: {d['SYNTHETIC']}")
     bad = _check(d.get("PARAMS_suggested"))
+    delay, delay_status, delay_bad = _command_delay(d)
+    bad += delay_bad
     if bad:
         raise CarError(f"car file {path} cannot be used:\n  " + "\n  ".join(bad))
     notes = d.get("notes")
@@ -94,18 +127,49 @@ def load_car(path, allow_poor_fit=False):
     details = d.get("parameters") if isinstance(d.get("parameters"), dict) else {}
     guessed = [k for k, o in details.items() if isinstance(o, dict) and o.get("status") == "not_identified"]
     return {"name": os.path.basename(path), "sha256": hashlib.sha256(raw).hexdigest(), "poor_fit": bool(poor),
-            "notes": notes, "not_measured": guessed,
+            "notes": notes, "not_measured": guessed, "cmd_delay": delay, "cmd_delay_status": delay_status,
             "params": {k: tuple(map(float, d["PARAMS_suggested"][k])) for k in PARAMS}}
 
 
 def add_car_arguments(ap):
     ap.add_argument("--car", metavar="FILE", help="use a fitted car: calibrate.py's output JSON")
     ap.add_argument("--allow-poor-fit", action="store_true", help="accept a car file marked POOR FIT")
+    ap.add_argument("--obs-delay-ms", type=float, default=0.0,
+                    help="measurement delay, on top of the command delay (from --car, or the built-in 0 or 50 ms)")
+    ap.add_argument("--obs-delay-spread-ms", type=float, default=0.0,
+                    help="each episode draws obs-delay +/- this (never below 0)")
+
+
+def env_options(car=None, args=None):
+    """RaceVecEnv keywords for a car and the delay options."""
+    kw = {"car_params": car["params"], "cmd_delay": car["cmd_delay"]} if car else {}
+    if args:
+        kw.update(obs_delay=args.obs_delay_ms / 1000, obs_delay_spread=args.obs_delay_spread_ms / 1000)
+    return kw
+
+
+def describe_delays(car, args):
+    """Both delays and their sum, so that nobody counts one twice. Empty if neither is set."""
+    c, s = args.obs_delay_ms, args.obs_delay_spread_ms
+    if not car and c + s <= 0:
+        return ""
+    cmd = {k: (1e3 * a, 1e3 * b) for k, (a, b) in car["cmd_delay"].items()} if car else {"commands": (25, 25)}
+    text = ", ".join(f"{k} {a:.0f} +/- {b:.0f} ms" for k, (a, b) in cmd.items())
+    src = ("from the car file; replaces the built-in 0 or 50 ms; " + ", ".join(
+        f"{k} {v}" for k, v in car["cmd_delay_status"].items())) if car else "built-in: 0 or 50 ms, nothing between"
+    total = ", ".join(f"{k} {a + c:.0f} ms ({max(a - b, 0) + max(c - s, 0):.0f} to {a + b + c + s:.0f})"
+                      for k, (a, b) in cmd.items())
+    return (f"command delay:     {text} ({src})\n"
+            f"measurement delay: {c:g} +/- {s:g} ms (--obs-delay-ms)\n"
+            f"total:             {total}\n"
+            "Spreads on the command delay apply only when cars are randomised.")
 
 
 def car_from_args(args):
     """The car asked for on the command line, or None. Stops the program on a bad file."""
     if not args.car:
+        if text := describe_delays(None, args):
+            print(text)
         return None
     try:
         car = load_car(args.car, args.allow_poor_fit)
@@ -116,6 +180,7 @@ def car_from_args(args):
         print("  note from the fit:", n)
     if car["not_measured"]:
         print("  not measured, held at the built-in value:", ", ".join(car["not_measured"]))
+    print(describe_delays(car, args))
     return car
 
 
@@ -132,7 +197,12 @@ def _git(*args):
         return None
 
 
-def save_record(folder, options, car=None, car_path=None, resume=None):
+def _delays(car, obs_delay):
+    return {"command_s": {k: list(v) for k, v in car["cmd_delay"].items()} if car else "0 or 0.05",
+            "measurement_s": [float(v) for v in obs_delay]}
+
+
+def save_record(folder, options, car=None, car_path=None, resume=None, obs_delay=(0.0, 0.0)):
     """Write training.json (and a copy of the car file) into a model's folder."""
     changed = _git("status", "--porcelain", "--untracked-files=no")
     params = params_of(car)
@@ -142,8 +212,11 @@ def save_record(folder, options, car=None, car_path=None, resume=None):
         # drive.py's --train-steer-max: road-wheel angle (rad) that steer = 1 meant in training
         "steer_max": params["steer_max"][0],
         "car": {"name": car["name"], "sha256": car["sha256"], "poor_fit": car["poor_fit"],
-                "notes": car["notes"], "not_measured": car["not_measured"]} if car else {"name": "built-in"},
+                "notes": car["notes"], "not_measured": car["not_measured"],
+                "cmd_delay_status": car["cmd_delay_status"]} if car else {"name": "built-in"},
         "params": {k: list(v) for k, v in params.items()},
+        # (centre, spread); a measurement delay comes on top of the command delay
+        "delays": _delays(car, obs_delay),
         "code": {"commit": _git("rev-parse", "HEAD"), "uncommitted_changes": None if changed is None else bool(changed)},
         "python": sys.version.split()[0],
     }
@@ -170,8 +243,28 @@ def read_record(model_path):
         return None
 
 
-def car_mismatch(model_path, car=None):
-    """A warning if the model was trained on another car than this one, else None."""
+def mismatch(model_path, car=None, obs_delay=(0.0, 0.0)):
+    """A warning if the model was trained on another car or with other delays, else None."""
+    found = [w for w in (_car_mismatch(model_path, car), _delay_mismatch(model_path, car, obs_delay)) if w]
+    return "\n".join(found) or None
+
+
+def _delay_mismatch(model_path, car, obs_delay):
+    record = read_record(model_path)
+    trained = (record or {}).get("delays") or _delays(None, (0.0, 0.0))
+    now = _delays(car, obs_delay)
+    if trained == now:
+        return None
+
+    def text(d):
+        c = d["command_s"]
+        c = "0 or 50 ms" if isinstance(c, str) else ", ".join(f"{k} {1e3*a:.0f} +/- {1e3*b:.0f}" for k, (a, b) in c.items()) + " ms"
+        return f"commands {c}; measurements {1e3*d['measurement_s'][0]:.0f} +/- {1e3*d['measurement_s'][1]:.0f} ms"
+    return (f"warning: delays differ from training{'' if record else ' (assumed: this model has no record)'}.\n"
+            f"  trained: {text(trained)}\n  now:     {text(now)}")
+
+
+def _car_mismatch(model_path, car=None):
     record = read_record(model_path)
     if record is None:
         # models from before training.json existed were all trained on the built-in car

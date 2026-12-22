@@ -15,7 +15,7 @@ import numpy as np
 from stable_baselines3 import PPO
 
 import evaluate
-from car import add_car_arguments, car_from_args, car_mismatch
+from car import add_car_arguments, car_from_args, env_options, mismatch
 from env import DT, LOOK, OBS_DIM, RaceVecEnv
 from track import Track
 from vehicle import G
@@ -94,10 +94,10 @@ def classify(w, end_e, crashed, mu):
     return cause, corner, side
 
 
-def analyse(tracks, model, randomize, off_margin, csv_path=None, car=None):
+def analyse(tracks, model, randomize, off_margin, csv_path=None, options=None):
     evaluate.RaceVecEnv = Recorder
     try:
-        res = evaluate.run(tracks, model, randomize, off_margin, car=car)
+        res = evaluate.run(tracks, model, randomize, off_margin, options=options)
     finally:
         evaluate.RaceVecEnv = RaceVecEnv
     env, n = Recorder.last, len(tracks)
@@ -164,11 +164,11 @@ if __name__ == "__main__":
     add_car_arguments(ap)
     a = ap.parse_args()
     car = car_from_args(a)
-    if not a.baseline and (warning := car_mismatch(a.model, car)):
+    if not a.baseline and (warning := mismatch(a.model, car, (a.obs_delay_ms / 1000, a.obs_delay_spread_ms / 1000))):
         print(warning)
     rng = np.random.default_rng(a.track_seed)
     tracks = [Track.random(rng) for _ in range(a.tracks)]
     if a.mirror:
         tracks = [mirror(t) for t in tracks]
     model = None if a.baseline else PPO.load(a.model, device="cpu")
-    analyse(tracks, Symmetric(model) if a.symmetric else model, a.randomize, a.off_margin, a.csv, car)
+    analyse(tracks, Symmetric(model) if a.symmetric else model, a.randomize, a.off_margin, a.csv, env_options(car, a))

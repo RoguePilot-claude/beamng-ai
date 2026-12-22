@@ -16,6 +16,7 @@ from vehicle import VehicleBatch, sample_params
 LOOK = np.array([4, 8, 12, 16, 22, 28, 36, 45, 55, 70, 85, 100, 120, 145], dtype=float)  # metres ahead
 OBS_DIM = 10 + 3 * len(LOOK)
 DT = 0.05  # 20 Hz control
+SUBSTEPS = 5  # physics steps per control step
 MEASURED = ("x", "y", "psi", "vx", "vy", "r", "delta")  # what the policy sees of the car
 
 
@@ -23,7 +24,7 @@ class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
                  max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
                  narrow_tight=0.0, standing_start=0.0, obs_delay=0.0, obs_delay_spread=0.0,
-                 car_params=None):
+                 car_params=None, cmd_delay=None):
         self.rng = np.random.default_rng(seed)
         if not tracks:
             tracks = training_tracks(self.rng, n_tracks, narrow_tight)
@@ -32,6 +33,15 @@ class RaceVecEnv(VecEnv):
         self.randomize, self.rand_scale = randomize, rand_scale
         self.random_start = random_start
         self.car_params = car_params  # a fitted car, or None for the built-in one
+        # {"steer", "brake", "throttle": (centre, spread) in s}, drawn per car and episode (spread
+        # only with randomize). Replaces the built-in 0 or 50 ms lag; None keeps that.
+        self.cmd_delay = cmd_delay
+        if cmd_delay:
+            depth = int(np.ceil(max(c + s for c, s in cmd_delay.values()) / DT)) + 2
+            self.cmd_lag = {k: np.zeros(n_envs) for k in cmd_delay}
+            self.cmds = np.zeros((depth, 2, n_envs))      # steer and pedal commands, newest first
+            self.cmd_from = np.full((depth, 2, n_envs), -1.0)  # episode time each takes effect
+            self.pedal_side = np.zeros(n_envs)            # last pedal that was pressed: + throttle, - brake
         self.standing_start = standing_start  # share of random starts that begin at rest
         self.max_steps = max_steps
         # measurements arrive obs_delay +/- obs_delay_spread seconds late, fixed per car and
@@ -133,7 +143,14 @@ class RaceVecEnv(VecEnv):
         for a in ("vy", "r", "delta", "axf", "ayf"):
             getattr(c, a)[mask] = 0.0
         c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale, self.car_params))
-        self.delay[mask] = (rng.random(k) < 0.5) if self.randomize else False
+        self.delay[mask] = (rng.random(k) < 0.5) if self.randomize and not self.cmd_delay else False
+        if self.cmd_delay:
+            for name, (centre, spread) in self.cmd_delay.items():
+                lag = centre + (spread * rng.uniform(-1, 1, k) if self.randomize else np.zeros(k))
+                self.cmd_lag[name][mask] = np.maximum(lag, 0.0)
+            self.cmds[:, :, mask] = 0.0
+            self.cmd_from[:, :, mask] = -1.0
+            self.pedal_side[mask] = 0.0
         if self.obs_delay_range[1] > 0:  # no extra draws when off, so old runs repeat
             self.obs_lag[mask] = rng.uniform(*self.obs_delay_range, k) / DT
         self.prev_act[mask] = 0.0
@@ -155,11 +172,37 @@ class RaceVecEnv(VecEnv):
     def step_async(self, actions):
         self._actions = np.clip(np.asarray(actions, dtype=float), -1, 1)
 
+    def _commands_in_force(self, act):
+        """Queue the new command; return what reaches the car in each substep, (SUBSTEPS, 2, N).
+
+        Same rule as calibrate.py, or its fitted delays would not mean the same here: a pedal
+        command waits for the pedal it presses (a release: the pedal it releases), commands
+        never overtake each other, and timing is judged at the middle of each substep.
+        """
+        now, pedal = self.steps * DT, act[:, 1]
+        # a release straight after a reset has nothing to release; the fitter then uses the brake
+        self.pedal_side = np.where(pedal != 0, pedal, self.pedal_side)
+        lag = np.stack([self.cmd_lag["steer"], np.where(self.pedal_side > 0, self.cmd_lag["throttle"],
+                                                        self.cmd_lag["brake"])])
+        self.cmds = np.roll(self.cmds, 1, axis=0)
+        self.cmd_from = np.roll(self.cmd_from, 1, axis=0)
+        self.cmds[0] = act.T
+        self.cmd_from[0] = np.maximum(self.cmd_from[1], now + lag)
+        out = np.empty((SUBSTEPS, 2, self.n))
+        for j in range(SUBSTEPS):
+            t = now + (j + 0.5) * DT / SUBSTEPS
+            k = np.argmax(self.cmd_from <= t + 1e-9, axis=0)  # newest one already in effect
+            out[j] = np.take_along_axis(self.cmds, k[None], axis=0)[0]
+        return out
+
     def step_wait(self):
         act = self._actions
-        applied = np.where(self.delay[:, None], self.prev_act, act)  # ~1 step latency for half the cars
+        if self.cmd_delay:
+            applied = self._commands_in_force(act)
+        else:
+            applied = np.where(self.delay[:, None], self.prev_act, act)  # ~1 step latency for half the cars
         s0 = self.s.copy()
-        self.car.step(applied[:, 0], applied[:, 1], DT)
+        self.car.step(applied[:, 0], applied[:, 1], DT, SUBSTEPS)
         self._project()
         self.steps += 1
         if self.obs_delay_range[1] > 0:

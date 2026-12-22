@@ -78,7 +78,11 @@ class VehicleBatch:
             self.p[k][mask] = new[k]
 
     def step(self, steer_cmd, pedal, dt, substeps=5):
-        """steer_cmd, pedal in [-1, 1]; pedal > 0 throttle, < 0 brake."""
+        """steer_cmd, pedal in [-1, 1]; pedal > 0 throttle, < 0 brake.
+
+        Shape (N,), or (substeps, N) for commands that change within the step.
+        """
+        steer_cmd, pedal = np.asarray(steer_cmd), np.asarray(pedal)
         h = dt / substeps
         p = self.p
         m, L = p["mass"], p["lf"] + p["lr"]
@@ -89,11 +93,13 @@ class VehicleBatch:
         fz_f = m * G * p["lr"] / L / 2
         fz_r = m * G * p["lf"] / L / 2
         fz0 = m * G / 4
-        throttle = np.clip(pedal, 0, 1)
-        brake = np.clip(-pedal, 0, 1)
-        target = np.clip(steer_cmd, -1, 1) * p["steer_max"]
 
-        for _ in range(substeps):
+        for j in range(substeps):
+            if j == 0 or steer_cmd.ndim == 2:
+                st, pd = (steer_cmd[j], pedal[j]) if steer_cmd.ndim == 2 else (steer_cmd, pedal)
+                throttle = np.clip(pd, 0, 1)
+                brake = np.clip(-pd, 0, 1)
+                target = np.clip(st, -1, 1) * p["steer_max"]
             self.delta += np.clip(target - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
             d = self.delta
             vx = self.vx

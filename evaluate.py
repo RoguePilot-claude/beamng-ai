@@ -8,17 +8,17 @@ import numpy as np
 from stable_baselines3 import PPO
 
 from baseline import BASELINES
-from car import add_car_arguments, car_from_args, car_mismatch
+from car import add_car_arguments, car_from_args, env_options, mismatch
 from env import RaceVecEnv, DT
 from track import Track
 
 
-def run(tracks, model, randomize, off_margin=0.0, baseline="classic", car=None):
+def run(tracks, model, randomize, off_margin=0.0, baseline="classic", options=None):
     """First-lap time per track; nan = crashed/stalled, inf = never finished."""
     n = len(tracks)
     env = RaceVecEnv(n_envs=n, tracks=tracks, seed=7, randomize=randomize,
                      random_start=False, max_steps=10**9, off_margin=off_margin,
-                     car_params=car["params"] if car else None)
+                     **(options or {}))
     env.reset()
     env.track_id[:] = np.arange(n)
     env.idx[:] = 0
@@ -55,12 +55,13 @@ if __name__ == "__main__":
     add_car_arguments(ap)
     a = ap.parse_args()
     car = car_from_args(a)
-    if warning := car_mismatch(a.model, car):
+    if warning := mismatch(a.model, car, (a.obs_delay_ms / 1000, a.obs_delay_spread_ms / 1000)):
         print(warning)
+    options = env_options(car, a)
     rng = np.random.default_rng(999)  # training uses seed 0
     tracks = [Track.random(rng) for _ in range(a.tracks)]
-    ai = run(tracks, PPO.load(a.model, device="cpu"), a.randomize, a.off_margin, car=car)
-    base = run(tracks, None, a.randomize, a.off_margin, a.baseline, car)
+    ai = run(tracks, PPO.load(a.model, device="cpu"), a.randomize, a.off_margin, options=options)
+    base = run(tracks, None, a.randomize, a.off_margin, a.baseline, options)
     for name, r in (("AI", ai), ("baseline", base)):
         ok = np.isfinite(r)
         print(f"{name:9s} finished {ok.sum()}/{len(r)}, crashed/stalled {np.isnan(r).sum()}, "

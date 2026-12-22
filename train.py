@@ -15,7 +15,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.vec_env import VecMonitor
 
-from car import add_car_arguments, car_from_args, params_of, save_record
+from car import add_car_arguments, car_from_args, env_options, save_record
 from env import RaceVecEnv
 
 
@@ -52,10 +52,6 @@ def main():
                     help="share of tracks that are narrow with tight bends, e.g. 0.3 (use with --tracks 2000)")
     ap.add_argument("--standing-start", type=float, default=0.0,
                     help="share of episodes that begin at rest, e.g. 0.1")
-    ap.add_argument("--obs-delay-ms", type=float, default=0.0,
-                    help="measurement delay, on top of the 0 or 50 ms control lag")
-    ap.add_argument("--obs-delay-spread-ms", type=float, default=0.0,
-                    help="each episode draws obs-delay +/- this (never below 0)")
     ap.add_argument("--name", default="run1")
     ap.add_argument("--resume", default=None)
     ap.add_argument("--seed", type=int, default=0)
@@ -67,14 +63,13 @@ def main():
     torch.set_num_threads(max(1, (os.cpu_count() or 4) // 2))
     out = os.path.join("models", args.name)
     os.makedirs(out, exist_ok=True)
-    save_record(out, vars(args), car, args.car, args.resume)
+    save_record(out, vars(args), car, args.car, args.resume,
+                (args.obs_delay_ms / 1000, args.obs_delay_spread_ms / 1000))
 
     env = VecMonitor(RaceVecEnv(n_envs=args.envs, n_tracks=args.tracks, seed=args.seed,
                                 rand_scale=args.rand_scale, narrow_tight=args.narrow_tight,
                                 standing_start=args.standing_start,
-                                obs_delay=args.obs_delay_ms / 1000,
-                                obs_delay_spread=args.obs_delay_spread_ms / 1000,
-                                car_params=params_of(car) if car else None))
+                                **env_options(car, args)))
     if args.resume:
         model = PPO.load(args.resume, env=env, device="cpu")
     else:

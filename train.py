@@ -3,7 +3,7 @@
   python train.py --steps 20_000_000 --name run1
   python train.py --steps 5_000_000 --name run1b --resume models/run1/final.zip
 
-Checkpoints land in models/<name>/; watch any of them with viewer.py.
+Checkpoints land in models/<name>/, with training.json recording the options and car; watch any of them with viewer.py.
 """
 import argparse
 import os
@@ -15,6 +15,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.vec_env import VecMonitor
 
+from car import add_car_arguments, car_from_args, params_of, save_record
 from env import RaceVecEnv
 
 
@@ -59,17 +60,21 @@ def main():
     ap.add_argument("--resume", default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--rand-scale", type=float, default=1.0, help="domain randomisation strength")
+    add_car_arguments(ap)
     args = ap.parse_args()
+    car = car_from_args(args)
 
     torch.set_num_threads(max(1, (os.cpu_count() or 4) // 2))
     out = os.path.join("models", args.name)
     os.makedirs(out, exist_ok=True)
+    save_record(out, vars(args), car, args.car, args.resume)
 
     env = VecMonitor(RaceVecEnv(n_envs=args.envs, n_tracks=args.tracks, seed=args.seed,
                                 rand_scale=args.rand_scale, narrow_tight=args.narrow_tight,
                                 standing_start=args.standing_start,
                                 obs_delay=args.obs_delay_ms / 1000,
-                                obs_delay_spread=args.obs_delay_spread_ms / 1000))
+                                obs_delay_spread=args.obs_delay_spread_ms / 1000,
+                                car_params=params_of(car) if car else None))
     if args.resume:
         model = PPO.load(args.resume, env=env, device="cpu")
     else:

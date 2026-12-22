@@ -22,7 +22,8 @@ MEASURED = ("x", "y", "psi", "vx", "vy", "r", "delta")  # what the policy sees o
 class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
                  max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
-                 narrow_tight=0.0, standing_start=0.0, obs_delay=0.0, obs_delay_spread=0.0):
+                 narrow_tight=0.0, standing_start=0.0, obs_delay=0.0, obs_delay_spread=0.0,
+                 car_params=None):
         self.rng = np.random.default_rng(seed)
         if not tracks:
             tracks = training_tracks(self.rng, n_tracks, narrow_tight)
@@ -30,6 +31,7 @@ class RaceVecEnv(VecEnv):
         self.off_margin = off_margin  # metres the car's centre may go past the road edge
         self.randomize, self.rand_scale = randomize, rand_scale
         self.random_start = random_start
+        self.car_params = car_params  # a fitted car, or None for the built-in one
         self.standing_start = standing_start  # share of random starts that begin at rest
         self.max_steps = max_steps
         # measurements arrive obs_delay +/- obs_delay_spread seconds late, fixed per car and
@@ -39,7 +41,7 @@ class RaceVecEnv(VecEnv):
         depth = int(np.ceil(self.obs_delay_range[1] / DT - 1e-9)) + 1
         self.history = np.zeros((depth, len(MEASURED), n_envs))  # newest first
         self.n = n_envs
-        self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale))
+        self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale, car_params))
         z = lambda dt=float: np.zeros(n_envs, dtype=dt)
         self.track_id, self.idx = z(int), z(int)          # idx: unwrapped centreline index
         self.s, self.e = z(), z()                         # progress (m), lateral offset (m)
@@ -130,7 +132,7 @@ class RaceVecEnv(VecEnv):
             c.vx[mask] = np.where(rng.random(k) < self.standing_start, 0.0, c.vx[mask])
         for a in ("vy", "r", "delta", "axf", "ayf"):
             getattr(c, a)[mask] = 0.0
-        c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale))
+        c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale, self.car_params))
         self.delay[mask] = (rng.random(k) < 0.5) if self.randomize else False
         if self.obs_delay_range[1] > 0:  # no extra draws when off, so old runs repeat
             self.obs_lag[mask] = rng.uniform(*self.obs_delay_range, k) / DT

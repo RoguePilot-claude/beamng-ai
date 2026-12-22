@@ -37,6 +37,13 @@ Trained models are not included, so train one first or watch the baseline.
 .venv\Scripts\python evaluate.py --model models/run1/final.zip
 ```
 
+`--car fit.json` makes training, evaluation and the viewer use a car fitted to real
+driving data instead of the built-in one. Broken files are refused; a file marked POOR FIT
+needs `--allow-poor-fit`. Training saves `training.json` (all options, car, steering range)
+next to the model, and you are warned if a model runs on a different car.
+
+Run the tests with `.venv\Scripts\python -m pytest tests` (needs `pip install pytest`).
+
 Only load model files you trust: Stable-Baselines3 models can run code when loaded.
 
 ## Files
@@ -47,8 +54,10 @@ Only load model files you trust: Stable-Baselines3 models can run code when load
 | `track.py` | Random tracks, and loading and saving tracks as JSON |
 | `env.py` | Training environment: what the AI sees, its rewards, and crashes |
 | `train.py` | PPO training with checkpoints and resume |
-| `baseline.py` | Simple road-following driver to compare against |
+| `car.py` | Loading and checking fitted cars, and the record saved with each model |
+| `baseline.py` | Simple road-following drivers to compare against |
 | `evaluate.py` | AI vs baseline on 100 unseen tracks |
+| `analyze.py` | Why a model fails: groups failures by cause |
 | `viewer.py` | Top-down viewer |
 
 The AI only sees data a normal BeamNG.drive install should be able to provide

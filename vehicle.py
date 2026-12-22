@@ -48,11 +48,13 @@ LIMITS = {"E": 1.0, "fx_cap": 0.99}  # hard upper limits, whatever the randomisa
 SLOTS = 64  # random numbers drawn per car, so adding a parameter leaves the others unchanged
 
 
-def sample_params(n, rng=None, randomize=True, scale=1.0):
+def sample_params(n, rng=None, randomize=True, scale=1.0, params=None):
+    """params: a fitted car laid out like PARAMS (see car.py); None = the built-in car."""
     assert len(PARAMS) <= SLOTS
     p = {}
     u = rng.uniform(-1, 1, (n, SLOTS)) if randomize and rng is not None else None
-    for i, (k, (base, frac)) in enumerate(PARAMS.items()):
+    for i, k in enumerate(PARAMS):
+        base, frac = (params or PARAMS)[k]
         if u is not None:
             p[k] = base * (1.0 + scale * frac * u[:, i])
         else:

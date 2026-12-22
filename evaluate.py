@@ -8,15 +8,17 @@ import numpy as np
 from stable_baselines3 import PPO
 
 from baseline import BASELINES
+from car import add_car_arguments, car_from_args, car_mismatch
 from env import RaceVecEnv, DT
 from track import Track
 
 
-def run(tracks, model, randomize, off_margin=0.0, baseline="classic"):
+def run(tracks, model, randomize, off_margin=0.0, baseline="classic", car=None):
     """First-lap time per track; nan = crashed/stalled, inf = never finished."""
     n = len(tracks)
     env = RaceVecEnv(n_envs=n, tracks=tracks, seed=7, randomize=randomize,
-                     random_start=False, max_steps=10**9, off_margin=off_margin)
+                     random_start=False, max_steps=10**9, off_margin=off_margin,
+                     car_params=car["params"] if car else None)
     env.reset()
     env.track_id[:] = np.arange(n)
     env.idx[:] = 0
@@ -50,11 +52,15 @@ if __name__ == "__main__":
                          "the physics update, so do not compare with older --randomize results)")
     ap.add_argument("--off-margin", type=float, default=0.0, help="1.0 = the original lenient rule")
     ap.add_argument("--baseline", choices=list(BASELINES), default="classic", help="steady is the reference; classic finishes no benchmark tracks with the current physics")
+    add_car_arguments(ap)
     a = ap.parse_args()
+    car = car_from_args(a)
+    if warning := car_mismatch(a.model, car):
+        print(warning)
     rng = np.random.default_rng(999)  # training uses seed 0
     tracks = [Track.random(rng) for _ in range(a.tracks)]
-    ai = run(tracks, PPO.load(a.model, device="cpu"), a.randomize, a.off_margin)
-    base = run(tracks, None, a.randomize, a.off_margin, a.baseline)
+    ai = run(tracks, PPO.load(a.model, device="cpu"), a.randomize, a.off_margin, car=car)
+    base = run(tracks, None, a.randomize, a.off_margin, a.baseline, car)
     for name, r in (("AI", ai), ("baseline", base)):
         ok = np.isfinite(r)
         print(f"{name:9s} finished {ok.sum()}/{len(r)}, crashed/stalled {np.isnan(r).sum()}, "

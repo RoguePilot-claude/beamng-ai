@@ -6,7 +6,7 @@ For Duet and the cloud sessions taking over. This file stands alone.
 
 - **Goal:** a machine-learning driver, trained in our own fast car simulator, that drives in BeamNG.drive.
 - **Where we are:** the driver works in the simulator. The program that connects it to the real game is nearly finished, but **it has never run against the real game**, only against a fake game server.
-- **Next:** the four small code items are done (see below). Rogue called off the second safety review and the full bench: it's a game, not real life. Left: finish the guide, then the user (call them **Rogue**, they/them) tries it in the game, step by step.
+- **Next:** the four small code items are done (see below). Rogue called off the second safety review and the full bench: it's a game, not real life. The guide is written, apart from the Windows paths. Left: the Windows PC, then the user (call them **Rogue**, they/them) tries it in the game, step by step.
 - **No live driving before the "Ready for the game" list below is complete.**
 
 ## Rules from Rogue
@@ -35,7 +35,7 @@ For Duet and the cloud sessions taking over. This file stands alone.
 | `live/beamng-drive` | The live driver, `drive.py` |
 | `live/judge` | The fault bench: 333 cases on a fake game. Its own docs call it "bench v2" or `beamng-judge2` |
 | `live/limits-study` | Study behind the 80 km/h and 300 m recording limits. Only two of its raw recordings are here |
-| `live/runbook/RUNBOOK.md` | Rogue's step-by-step guide. **Out of date, see item 6** |
+| `live/runbook/RUNBOOK.md` | Rogue's step-by-step guide. Two folder paths are still open |
 | `models/run3a/final.zip` | Best driver so far: 799 of 800 standard test tracks |
 | `eval-scripts` | Old one-off comparison scripts, not maintained |
 
@@ -126,24 +126,20 @@ A first review ran and led to the arcade fix above. Rogue decided that more safe
 
 If the bench is ever run: reset on the spot at standstill with no callback can't be detected, so "can't tell" is right. A step request still in flight when the driver dies can pause the game again with throttle held; pressing J a second time stops the car.
 
-### 6. Finish the guide
+### 6. The guide: written, two paths open
 
-Plain words, short steps, exact Windows commands, what Rogue should see, and what to do if not. Order: MCP setting on, read-only probe, gentle `mcp_probe.py --drive`, recording, fit, drive, MCP setting off.
+`live/runbook/RUNBOOK.md` is a short version: link on, read-only probe, recording, fit, drive, link off. Its commands were run without the game. `[REPO FOLDER]` and `[PYTHON PATH]` have to be filled in from Rogue's Windows PC.
 
-- `[STEER LIMIT]` 0.55. `run3a` was trained with it and has no `training.json`, so use `--train-steer-max 0.55`.
-- `[WATCHDOG TIME]` 0.5 s in real time; the step plus 0.1 s when stepping.
-- `[STOPPING DISTANCE]` from the final bench. The earlier entries: typically 11 m from 50 km/h, 32 m at worst.
-- `[PYTHON PATH]` is on Rogue's Windows PC; ask Rogue or a session there. Folder paths in the guide also need checking against where the files end up.
+- It leaves out the gentle `mcp_probe.py --drive`, because the recording checks the steering direction and measures the delays itself. Use it if the recording won't start.
+- `run3a` was trained with a 0.55 steering limit and has no `training.json`, hence `--train-steer-max 0.55`.
 - Driving cap 50 km/h. Keep it until the real delay is measured: about 100 ms of total delay makes the car spin when uncapped.
-- Recording: 80 km/h and 300 m per run, plus the clear space the program asks for.
-- Press J; if the game is still paused, press J again. A second Ctrl+C forces a stop. If the game hangs, closing can take about 20 s.
-- Fix the lines that call a traceback normal; Ctrl+C now ends in one plain line.
-- Go through the `[CHECK]` marks and list those only the real game can settle.
+- The fit uses `vehicle_proposed.py`, the car model that the `physics` branch builds on.
 
 ### Ready for the game
 
 - [x] Items 1-4 done, all four suites passed
-- [ ] The guide is finished
+- [x] The guide is written
+- [ ] Its two Windows paths are filled in
 - [ ] `scipy` installed in the Windows PC's Python environment (`calibrate.py` can't start without it)
 - [ ] Files on the Windows PC, `SHA256SUMS` checked, suites run there. Ctrl+C and Ctrl+Break on Windows are untested
 - [ ] Rogue has run the new read-only probe and its output has been checked

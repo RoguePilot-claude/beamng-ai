@@ -1,253 +1,97 @@
 # First time driving BeamNG with the AI
 
-Read this beside the game. Do the steps in order. Watch the screen whenever the car is moving.
+Do the steps in order. This has only run against a pretend game so far, so the first try may not work straight away.
+If anything stops or looks wrong, copy what PowerShell printed and send it to Claude.
 
-**None of this has ever run against the real game.** It has only run against a pretend one.
+**To stop the car:** click PowerShell and press **Ctrl+C** once. If the game stays frozen, press **J** in the game, and
+**J** again if it is still paused. Don't touch the driving keys or reset the car while a program is driving.
+If the game itself hangs, stopping can take about 20 seconds.
 
-## Read this before you start
+You need a big, flat, empty map (about **400 m clear in every direction** from the car) and an
+**ETK 800 with rear-wheel drive**. Don't train the AI while BeamNG is open: the PC runs out of memory.
 
-**The MCP setting.** It lets the programs control the game. It is at
-**Options > Advanced > General > Enable MCP server**. You only see it when the simplified options menu is **off**.
-While it is **ON**, any program on your PC, and maybe a web page, can control the game and write files.
-**It stays on after you close the game.** You must untick it yourself (part G).
+## 1. Get ready
 
-**Never train the AI while BeamNG is open.** The PC runs out of memory.
+1. Open PowerShell and paste these, one at a time. Do it again in every new PowerShell window.
 
-**Clear space.** Use a big, flat, empty map with nothing ahead of the car or beside it [CHECK map name].
-If the program crashes or you close its window, the car keeps moving for a while:
-about **[STOPPING DISTANCE]**, and it only starts braking after **[WATCHDOG TIME]**.
+        cd "[REPO FOLDER]\live"
+        $env:BEAMNG_AI = "[REPO FOLDER]"
+        $py = "[PYTHON PATH]"
 
-## How to stop, at any moment
+2. Check that Python has what it needs:
 
-1. Click the PowerShell window and press **Ctrl+C** once. Wait.
-   A long block of red or white text ending in `KeyboardInterrupt` (a "traceback") is normal.
-2. If the game looks frozen, press **J** in the game. J pauses and unpauses. The car should then brake.
-3. If the car is still not stopping, close the game.
-4. **Then switch the MCP setting off: do part G.** This applies every time you stop, for any reason.
-   If you closed the game, open it again to do this.
+        & $py -c "import numpy, scipy, torch, stable_baselines3; print('ok')"
 
-While a program is driving, don't touch the wheel, pad or driving keys, and don't reset or reload the car.
+   You should see `ok`.
+3. Try a drive without the game:
 
----
+        & $py beamng-drive\drive.py --dry-run --baseline --random-track 1
 
-## A. Practice without the game
+   You should see `stopped because: laps_done`.
 
-**A1.** MCP setting: **OFF**. Close BeamNG.
+## 2. Turn the game link on
 
-**A2.** MCP setting: **OFF**. Open PowerShell and type:
+1. Close your web browser. While the link is on, a web page might be able to control the game.
+2. Start BeamNG and go to **Options > Advanced > General**. Tick **Enable MCP server**.
+   If it isn't there, turn off the simplified options menu.
+3. Load the flat map, spawn the car in the middle and leave the game running, not paused.
 
-    cd C:\ClaudeCode
-
-Good: the line now starts with `PS C:\ClaudeCode>`.
-
-**A3.** MCP setting: **OFF**. Tell PowerShell which Python to use. This is the only place the path appears.
-
-    $py = "[PYTHON PATH]"
-
-Good: nothing is printed. If you open a new PowerShell window later, do A2 and A3 again.
-
-**A4.** MCP setting: **OFF**. Check Python has what it needs:
-
-    & $py -c "import numpy, scipy, torch, stable_baselines3; print('ok')"
-
-Good: `ok`. If it names `scipy` as missing, type `& $py -m pip install scipy` and repeat.
-Anything else: stop and send the output.
-
-**A5.** MCP setting: **OFF**. Practice drive, no game:
-
-    & $py beamng-drive\drive.py --dry-run --baseline --random-track 1
-
-Good: after a few seconds or a minute, `stopped because: laps_done`.
-Different: stop here and send the output. Something is wrong with the setup.
-If it says `env.py not found`, the `beamng-ai` folder is not in `C:\ClaudeCode` [CHECK].
-
----
-
-## B. Look at the game (nothing moves)
-
-**B1.** MCP setting: **OFF**. Close your web browser.
-
-**B2.** MCP setting: **OFF**. Start BeamNG.
-
-**B3.** MCP setting: **OFF, you turn it ON now.** Go to Options > Advanced > General and tick **Enable MCP server**.
-Not there? Turn off the simplified options menu first.
-
-**B4.** MCP setting: **ON**. Spawn the ETK 800 on your flat map and leave the game running, not paused (J). Run:
+## 3. Read-only check (nothing moves)
 
     & $py beamng-fallback\mcp_probe.py
 
-Good: `connected (read-only section)`, a list of lines, and at the end `SUMMARY` with FOUND, MISSING and DIFFERENT.
-Some may be missing; Claude will check them. `NOT CHECKED`: do what that line says and run it again. A line saying
-`foreign Origin header: ACCEPTED` is possible; keep the browser closed.
-`FAIL  no BeamNG MCP server`: check B3 and that the game is running, then try once more.
-Still failing: do part G and send the output.
+You should see `connected (read-only section)` and, at the end, `SUMMARY` with FOUND, MISSING and DIFFERENT.
+**Send the whole output to Claude and wait for the OK before step 4.** Some missing names are normal.
 
-**B5.** MCP setting: **ON**. Copy the whole output into a message and save it. Claude will want it.
+- `FAIL  no BeamNG MCP server`: check part 2, then run it again.
+- `NOT CHECKED`: do what that line says, then run it again.
 
----
+## 4. Record the car (it drives hard, up to 80 km/h)
 
-## C. Short driving test (the car moves, up to 30 km/h [CHECK])
+1. Set ABS, traction control and stability control the way you want the AI to drive. Leave them like that from now on.
+2. Stop the car in the middle of the clear space and run:
 
-**C1.** MCP setting: **ON**. Load your big flat map in Freeroam [CHECK map name].
+        & $py beamng-fallback\mcp_backend.py calibrate --out cal.csv
 
-**C2.** MCP setting: **ON**. Spawn one **ETK 800, rear-wheel drive**. The program can't check this for you.
+3. It says how much clear space it needs. Press **Enter** to start.
 
-**C3.** MCP setting: **ON**. Stop the car. Point it at the longest clear space, at least 500 m [CHECK] ahead,
-with room on both sides.
+It makes 24 runs (`run 1:` to `run 24:`), jumping back to the start before each one. That's about 7 minutes of driving,
+but it runs slower than real time. Slides and spins are normal. Afterwards it moves the car a bit more to time the controls.
 
-**C4.** MCP setting: **ON**. Run, then watch the car:
+You should end up back at the prompt with two files, `cal.csv` and `cal.csv.meta.json`. A line that starts with
+`stopping: moving the car back to its start` means the game put the car in the wrong place: send it to Claude.
 
-    & $py beamng-fallback\mcp_probe.py --drive
+## 5. Work out the car's numbers (no game needed)
 
-The car steers, speeds up, brakes and jumps back to where it started. This can take several minutes.
+    & $py beamng-calibrate\calibrate.py cal.csv --vehicle beamng-calibrate\vehicle_proposed.py -o FIT.json
 
-**C5.** MCP setting: **ON**. Check that the car turned **left** during the gentle turn (use your eyes).
-Turned right: stop, do part G.
+It takes a minute or so and ends with `wrote FIT.json`. Send Claude what it printed. These numbers are for training the
+next driver. Part 6 doesn't use them.
 
-**C6.** MCP setting: **ON**. Read the result under `Probe results`.
+## 6. Drive (up to 50 km/h)
 
-Good, all of these:
-- lines `1.` `2.` `3.` `4.` `5.` `7.` say **PASS**;
-- line `6.` says **UNKNOWN** (normal: it can't inspect your car);
-- under `ANSWERS` there is a line `backend and input route add up to ... s; within one 50 ms step`.
+The track is invisible. It starts at the car, in the direction it faces. One lap is about 1.1 km and stays within
+360 m of the start.
 
-**Do not go on** (send the whole output, then do part G) if you see any of these:
-- any `FAIL`, or line 4 or 7 is not `PASS`;
-- `MORE THAN ONE 50 ms STEP`;
-- `TOTAL: could not be measured`, or no `backend and input route` line at all;
-- any line under `ANSWERS` saying `could not tell`.
+1. Stop the car in the middle of the clear space. First the simple driver, without AI:
 
----
+        & $py beamng-drive\drive.py --backend mcp_backend --backend-dir beamng-fallback --baseline --random-track 1 --place-at-car --log drive_baseline.csv
 
-## D. Recording the car (FAST: needs the most room)
+2. The game freezes while the program waits for you. Check that it says `speed cap 50 km/h`,
+   `stepping: deterministic` and `wheel angle: measured`. If not, press Ctrl+C.
+3. Press **Enter** and watch. After one lap you should see `stopped because: laps_done`.
+4. Put the car back in the middle and run the AI, the same way:
 
-The car drives hard on its own, at full throttle up to its **top speed**, then brakes, circles and slides.
-In tests with a simulated car, one straight run went **up to 5 km** and passed **250 km/h**.
-**If your map does not have that much straight, empty room, do not do this part.** Do part G and tell Claude.
+        & $py beamng-drive\drive.py --backend mcp_backend --backend-dir beamng-fallback --policy ..\models\run3a\final.zip --train-steer-max 0.55 --random-track 1 --place-at-car --log drive_ai.csv
 
-**D1.** MCP setting: **ON**. Put the car, stopped, at one end of the longest clear straight, facing along it,
-with wide space on both sides [CHECK map and room needed].
+5. Get a summary to send to Claude:
 
-**D2.** MCP setting: **ON**. Leave ABS, traction control and stability control the way you want the AI to drive.
-Don't change them again until you have finished.
+        & $py beamng-drive\analyze_log.py drive_ai.csv
 
-**D3.** MCP setting: **ON**. Run, and watch the car the whole time:
+If your gearbox was on arcade, the program puts it back when it stops. The parking brake stays on.
 
-    & $py beamng-fallback\mcp_backend.py calibrate --out cal.csv
+## 7. Turn the game link off
 
-Good: it prints `run 1:` up to `run 24:`, and then the PowerShell prompt comes back with no error.
-It takes a long time, 15 minutes or more [CHECK]. A spin during circle, brake_turn or power_turn runs is expected.
-
-**Stop** (see "How to stop") if the car is about to leave the map or hit something, rolls over or is damaged,
-run 1 shows an error, or any error mentions the car, the vehicle, "reset" or "physics" [CHECK].
-
-**D4.** MCP setting: **ON**. Check both files exist:
-
-    dir cal.csv*
-
-Good: `cal.csv` and `cal.csv.meta.json`. Missing: send the output of D3, then do part G.
-
----
-
-## E. Working out the car's numbers (nothing moves)
-
-**E1.** MCP setting: **ON, you turn it OFF now.** Go to Options > Advanced > General and untick **Enable MCP server**.
-
-**E2.** MCP setting: **OFF**. Close BeamNG. This part needs no game.
-
-**E3.** MCP setting: **OFF**. Run:
-
-    & $py beamng-calibrate\calibrate.py cal.csv -o fit.json
-
-Good: it ends with `wrote fit.json`. It can take a few minutes.
-If it says `POOR FIT`, don't use the numbers; send the output. You can still do part F, which doesn't use them.
-An error: send it, then carry on to part F.
-
----
-
-## F. First drive (capped at 50 km/h)
-
-The track is **invisible** in the game. It starts where your car is, facing the way you face.
-One lap may be 300 m or about 1 km long [CHECK], and can reach several hundred metres from the start.
-You need clear flat ground **at least 400 m in every direction** [CHECK].
-
-### Start the game again
-
-**F1.** MCP setting: **OFF**. Check your web browser is still closed, then start BeamNG.
-
-**F2.** MCP setting: **OFF, you turn it ON now.** Go to Options > Advanced > General and tick **Enable MCP server**.
-
-**F3.** MCP setting: **ON**. Load the same map and spawn the same car (ETK 800, rear-wheel drive).
-Set ABS, traction control and stability control as they were in part D.
-
-### First, the simple driver (no AI)
-
-**F4.** MCP setting: **ON**. Put the car, stopped, in the middle of a large clear area.
-
-**F5.** MCP setting: **ON**. Run. **Do not add `--speed-cap`**: 50 km/h is already the limit.
-
-    & $py beamng-drive\drive.py --backend mcp_backend --backend-dir beamng-fallback --baseline --random-track 1 --place-at-car --log drive_baseline.csv
-
-The game **freezes** while the program waits for you. That is normal.
-
-**F6.** MCP setting: **ON**. Before pressing anything, check what it printed:
-- `speed cap 50 km/h`
-- `stepping: deterministic` and `wheel angle: measured`
-- `steering scale` is a number from 0.7 to 1.4
-- no `REAL TIME` and no `WARNING`
-- `trained full lock ... built-in default` is **normal for this simple driver**
-
-Anything else: press Ctrl+C, do part G, send the output.
-
-**F7.** MCP setting: **ON**. Press **Enter** and watch. Keep your finger ready for Ctrl+C.
-
-Good: it drives one lap and says `stopped because: laps_done`.
-Press Ctrl+C if it steers the wrong way, weaves more and more, or heads for something.
-`could not confirm the car stopped`: look at the game at once and press J.
-Any other `stopped because:`: do part G and send the output.
-
-### Then the AI
-
-**F8.** MCP setting: **ON**. Stop the car in the middle of the clear area again.
-
-**F9.** MCP setting: **ON**. Run (only ever load model files you trust):
-
-    & $py beamng-drive\drive.py --backend mcp_backend --backend-dir beamng-fallback --policy beamng-ai\models\run3a\final.zip --train-steer-max [STEER LIMIT] --random-track 1 --place-at-car --log drive_ai.csv
-
-**F10.** MCP setting: **ON**. Check the same lines as F6, but this time it must say
-`trained full lock ... (from --train-steer-max)`. If it says `built-in default`: Ctrl+C, do part G.
-
-**F11.** MCP setting: **ON**. Press **Enter** and watch, exactly as in F7.
-
-**F12.** MCP setting: **ON**. Summarise the drive:
-
-    & $py beamng-drive\analyze_log.py drive_ai.csv
-
-Good: a short table and a `STOP:` line. Copy it all and save it for Claude.
-
----
-
-## G. Switch the MCP setting off (always, however you finished)
-
-**G1.** MCP setting: **ON, you turn it OFF now.** Go to Options > Advanced > General and untick **Enable MCP server**.
-
-**G2.** MCP setting: **OFF**. If you ever added `-enablemcp` to BeamNG's Steam launch options, remove it,
-or the setting switches itself back on.
-
-**G3.** MCP setting: **OFF**. Close the game and start it again.
-
-**G4.** MCP setting: **OFF**. Check:
-
-    & $py beamng-fallback\mcp_probe.py
-
-Good: `FAIL  no BeamNG MCP server ...`. Here that FAIL is what you want.
-If it says `connected`, the setting is still on: do G1 again.
-
----
-
-## If anything goes wrong
-
-1. Press **Ctrl+C** in PowerShell (the traceback is normal).
-2. Press **J** if the game is frozen; close the game if the car won't stop.
-3. Switch **Enable MCP server OFF** (open the game again if you closed it).
-4. Copy everything PowerShell printed and send it to Claude.
+1. Go to **Options > Advanced > General** and untick **Enable MCP server**. It stays on after you close the game
+   until you do this.
+2. To check, restart the game and run the read-only check from part 3. This time `FAIL  no BeamNG MCP server` is what you want.

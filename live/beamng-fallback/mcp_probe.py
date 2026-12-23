@@ -1,6 +1,7 @@
 """Run this first. Without --drive it only reads; with --drive the car moves.
 
-    python mcp_probe.py              connect, list tools, versions, latency
+    python mcp_probe.py              connect, list tools, versions, latency, and look up what
+                                     the bridge needs in your car
     python mcp_probe.py --drive      plus the seven bridge checks and the unknowns
 
 Setup: MCP server enabled in the game, flat open map (Grid, small), one RWD car.
@@ -35,17 +36,202 @@ def ask(label, fn):
         print(f"  {label}: could not tell ({e!r})", flush=True)
 
 
+# ---- what the bridge needs from the game, looked up without touching anything ------------
+# Both chunks only read: no input, hook, gearbox, pause, step or new global. Every lookup has its
+# own pcall. They answer in plain text: name~type~value^name~type~value...
+LOOK = r"""
+local out = {}
+local function note(name, look)
+  local ok, v = pcall(look)
+  local text = tostring(v):gsub("[%c~^]", " ")
+  out[#out + 1] = name .. "~" .. (ok and type(v) or "error") .. "~" .. text
+end
+local function at(path)
+  local v = _G
+  for key in path:gmatch("[^.]+") do
+    if v == nil then return nil end
+    v = v[key]
+  end
+  return v
+end
+local function types(list)
+  for path in list:gmatch("%S+") do note(path, function() return at(path) end) end
+end
+"""
+GAME_FUNCTIONS = "be.physicsStep be.setPhysicsRunning"
+CAR_FUNCTIONS = ("obj.getPhysicsDt obj.getVelocityXYZ obj.getPosition enablePhysicsStepHook onVehicleReset "
+                 "onPhysicsStep onGraphicsStep input.updateGFX controller.mainController.setGearboxMode "
+                 "controller.mainController.shiftToGearIndex")
+ELECTRICS = "gearboxMode gear gearIndex abs esc tcs hasABS steering_input"
+GAME_LOOK = LOOK + f"""
+types("{GAME_FUNCTIONS}")
+local veh = getObjectByID(be:getPlayerVehicleID(0))
+if veh then note("veh:getJBeamFilename()", function() return veh:getJBeamFilename() end) end
+return table.concat(out, "^")
+"""
+CAR_LOOK = LOOK + f"""
+types("{CAR_FUNCTIONS}")
+note("obj:getPhysicsDt()", function() return obj:getPhysicsDt() end)
+for name in ("{ELECTRICS}"):gmatch("%S+") do
+  note("electrics." .. name, function() return electrics.values[name] end)
+end
+""" + r"""
+local function xyz(p) return string.format("%.5f %.5f %.5f", p.x, p.y, p.z) end
+note("dir", function() return xyz(obj:getDirectionVector()) end)
+note("up", function() return xyz(obj:getDirectionVectorUp()) end)
+note("wheels", function()
+  local n = 0
+  for _, w in pairs(wheels.wheels) do
+    n = n + 1
+    local k = "wheel " .. n .. " "
+    note(k .. "name", function() return w.name end)
+    note(k .. "node1", function() return w.node1 end)
+    note(k .. "node2", function() return w.node2 end)
+    note(k .. "end1", function() return xyz(obj:getNodePosition(w.node1)) end)
+    note(k .. "end2", function() return xyz(obj:getNodePosition(w.node2)) end)
+  end
+  return n
+end)
+"""
+# The car can only answer later, so its text waits here for our next request, which removes it.
+SLOT = "local slot = type(package) == 'table' and package.loaded or math\n"
+
+
+def look_up(mcp, wait=5.0):
+    """{name: (Lua type, text)} from the game, plus the car's own if there is a car that answers.
+    Second value: why the car's part is missing, or None."""
+    def parse(text):
+        return {n: (t, v) for n, t, v in (item.split("~") for item in text.split("^") if item)}
+
+    found = parse(mcp.run_lua(GAME_LOOK))
+    if "veh:getJBeamFilename()" not in found:
+        return found, "no car: spawn one and run this again"
+    mine = str(time.time_ns())  # an answer to an earlier run does not count
+    reply = (f"obj:queueGameEngineLua(string.format({SLOT!r} .. 'slot.aiBridgeProbe = %q', "
+             f"'{mine}^' .. table.concat(out, '^')))")
+    mcp.run_lua("local veh = getObjectByID(be:getPlayerVehicleID(0))\n"
+                f"veh:queueLuaCommand([==[{CAR_LOOK}\n{reply}]==])")
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
+        text = mcp.run_lua(SLOT + "local s = slot.aiBridgeProbe slot.aiBridgeProbe = nil return s or ''")
+        stamp, _, rest = text.partition("^")
+        if stamp == mine:
+            found.update(parse(rest))
+            return found, None
+        time.sleep(0.1)
+    return found, f"the car did not answer in {wait:g} s. If the game is paused, press J and run this again"
+
+
+def parts(vector, forward, up):
+    """A world vector as (forward, left, up) of the car. Same sides as conventions.body_axes."""
+    left = (up[1] * forward[2] - up[2] * forward[1], up[2] * forward[0] - up[0] * forward[2],
+            up[0] * forward[1] - up[1] * forward[0])
+    return tuple(sum(a * b for a, b in zip(vector, axis)) for axis in (forward, left, up))
+
+
+def judge_look(found):
+    """[(name, "found" / "missing" / "different", detail)], and the wheel lines to print."""
+    out, lines = [], []
+
+    def check(name, right, label=None):
+        kind, text = found.get(name, ("nil", "nil"))
+        if kind == "nil":
+            out.append((label or name, "missing", ""))
+        elif kind == "error":
+            out.append((label or name, "missing", text[:60]))
+        else:
+            out.append((label or name, "found" if right(kind, text) else "different", f"{kind} {text}"[:60]))
+
+    def number(low=-math.inf, high=math.inf):
+        return lambda kind, text: kind == "number" and low <= float(text) <= high
+
+    for name in f"{CAR_FUNCTIONS} {GAME_FUNCTIONS}".split():
+        check(name, lambda kind, text: kind == "function")
+    check("obj:getPhysicsDt()", number(1e-4, 1e-2))
+    check("veh:getJBeamFilename()", lambda kind, text: kind == "string" and text != "")
+    rules = {"gearboxMode": lambda kind, text: text in ("arcade", "realistic"),
+             "gearIndex": number(), "steering_input": number(-1.01, 1.01)}
+    for name in ELECTRICS.split():
+        check("electrics." + name, rules.get(name, lambda kind, text: True))
+
+    def vector(name):
+        kind, text = found.get(name, ("nil", ""))
+        if kind != "string":
+            raise ValueError(name)
+        return tuple(map(float, text.split()))
+
+    middle, seen = {}, set()
+    kind, count = found.get("wheels", ("nil", "0"))
+    for i in range(1, int(float(count)) + 1 if kind == "number" else 1):
+        k = f"wheel {i} "
+        name, one, two = (found.get(k + f, ("nil", "nil"))[1] for f in ("name", "node1", "node2"))
+        seen.add(name)
+        try:
+            forward, up = vector("dir"), vector("up")
+            a, b = vector(k + "end1"), vector(k + "end2")
+            axle = parts([q - p for p, q in zip(a, b)], forward, up)
+            middle[name] = parts([(p + q) / 2 for p, q in zip(a, b)], forward, up)
+        except ValueError:
+            out.append((f"wheel {name}", "missing", "its axle could not be read"))
+            lines.append(f"wheel {name}: node1 {one}, node2 {two}, axle could not be read")
+            continue
+        sideways = abs(axle[1]) > 0.8 * math.hypot(*axle)  # the steering angle is read from this
+        out.append((f"wheel {name}", "found" if sideways else "different",
+                    "" if sideways else "its axle does not point sideways"))
+        lines.append(f"wheel {name}: node1 {one}, node2 {two}, node2 - node1 = forward {axle[0]:+.3f}, "
+                     f"left {axle[1]:+.3f}, up {axle[2]:+.3f} m")
+    out += [(f"wheel {n}", "missing", "") for n in ("FL", "FR", "RL", "RR") if n not in seen]
+    if {"FL", "FR", "RL"} <= set(middle):
+        right = middle["FL"][1] > middle["FR"][1] and middle["FL"][0] > middle["RL"][0]
+        out.append(("wheel FL at the front left", "found" if right else "different",
+                    "" if right else "left / right or front / back is not what we assume"))
+    return out, lines
+
+
+def car_section(mcp):
+    print("\nWhat the bridge needs from the game (looked up only, nothing is changed)")
+    try:
+        found, problem = look_up(mcp)
+    except Exception as e:  # the rest of the output is still worth sending
+        print(f"  SUMMARY: could not look ({e!r})"[:300])
+        return
+    if problem:
+        kinds = ", ".join(f"{n} {found.get(n, ('nil',))[0]}" for n in GAME_FUNCTIONS.split())
+        print(f"  game functions: {kinds}\n  SUMMARY: NOT CHECKED, {problem}")
+        return
+    results, wheels = judge_look(found)
+    kinds = {}
+    for name in f"{CAR_FUNCTIONS} {GAME_FUNCTIONS}".split():
+        kinds.setdefault(found.get(name, ("nil",))[0], []).append(name)
+    for kind, names in kinds.items():
+        print(f"  type {kind}: {', '.join(names)}")
+    value = lambda n: found.get(n, ("nil", "nil"))[1][:40]
+    print(f"  obj:getPhysicsDt() = {value('obj:getPhysicsDt()')}, "
+          f"veh:getJBeamFilename() = {value('veh:getJBeamFilename()')}")
+    print("  electrics.values: " + ", ".join(f"{n}={value('electrics.' + n)}" for n in ELECTRICS.split()))
+    for line in wheels[:8]:
+        print("  " + line)
+    print("\nSUMMARY")
+    print(f"  FOUND: {sum(r[1] == 'found' for r in results)} of {len(results)}")
+    for state in ("missing", "different"):
+        names = [n + (f" ({d})" if d else "") for n, s, d in results if s == state]
+        print(f"  {state.upper()}: {', '.join(names) or 'none'}")
+
+
 def read_only(port):
     mcp, info = mcp_client.find_server(port)
     print("connected (read-only section)")
     ask("server", lambda: f"{info.get('serverInfo')} protocol {info.get('protocolVersion')} port {mcp.port}")
     ask("tools", lambda: ", ".join(t["name"] for t in mcp.rpc("tools/list")["tools"]))
+    def short(value):  # one screen in all, so that it can be pasted
+        return " ".join(str(value).split())[:240]
+
     def tool(name):
         r = mcp.rpc("tools/call", {"name": name, "arguments": {}})
-        return "".join(c.get("text", "") for c in r.get("content", []))[:600]
+        return short("".join(c.get("text", "") for c in r.get("content", [])))
 
-    ask("run_lua schema", lambda: next(t.get("inputSchema") for t in mcp.rpc("tools/list")["tools"]
-                                       if t["name"] == "run_lua"))
+    ask("run_lua schema", lambda: short(next(t.get("inputSchema") for t in mcp.rpc("tools/list")["tools"]
+                                             if t["name"] == "run_lua")))
     ask("get_status", lambda: tool("get_status"))
     ask("get_simulation_state", lambda: tool("get_simulation_state"))
     ask("game version", lambda: mcp.run_lua("return tostring(beamng_versionb or beamng_version)"))
@@ -69,9 +255,10 @@ def read_only(port):
         return "ACCEPTED: a web page in your browser may be able to reach it. Switch it off after use"
 
     ask("foreign Origin header", origin)
+    print("  needs --drive: vehicle Lua while paused, input delay, whether physicsStep is synchronous, "
+          "per-step latency, mass/CG")
+    car_section(mcp)
     mcp.close()
-    print("\nNOT answered here (needs a car and --drive): vehicle Lua while paused, input delay, "
-          "whether physicsStep is synchronous, physics tick, per-step latency, mass/CG, electrics.")
 
 
 def drive(port, max_speed=30.0):

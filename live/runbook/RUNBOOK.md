@@ -72,11 +72,12 @@ If it says `env.py not found`, the `beamng-ai` folder is not in `C:\ClaudeCode` 
 **B3.** MCP setting: **OFF, you turn it ON now.** Go to Options > Advanced > General and tick **Enable MCP server**.
 Not there? Turn off the simplified options menu first.
 
-**B4.** MCP setting: **ON**. Run:
+**B4.** MCP setting: **ON**. Spawn the ETK 800 on your flat map and leave the game running, not paused (J). Run:
 
     & $py beamng-fallback\mcp_probe.py
 
-Good: `connected (read-only section)` and a list of lines. A line saying
+Good: `connected (read-only section)`, a list of lines, and at the end `SUMMARY` with FOUND, MISSING and DIFFERENT.
+Some may be missing; Claude will check them. `NOT CHECKED`: do what that line says and run it again. A line saying
 `foreign Origin header: ACCEPTED` is possible; keep the browser closed.
 `FAIL  no BeamNG MCP server`: check B3 and that the game is running, then try once more.
 Still failing: do part G and send the output.

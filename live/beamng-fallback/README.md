@@ -14,8 +14,12 @@ Off by default. Use the menu above, or add `-enablemcp` to the Steam launch opti
 
 ## 2. Read-only probe (nothing to install, nothing moves)
     python mcp_probe.py
-Needs only `mcp_probe.py` and `mcp_client.py`. It uses the `run_lua` tool, but only to read.
-No car needed. Send back the whole output.
+Needs only `mcp_probe.py` and `mcp_client.py`. It uses the `run_lua` tool, but only to read: no input, hook,
+gearbox change, pause, step or new global. Spawn the car first and leave the game running, not paused: the
+last part looks up in the car every function and value the bridge needs (functions, physics tick, model,
+`electrics.values`, wheel nodes and axle directions) and ends in FOUND / MISSING / DIFFERENT. The car's answer
+waits for a moment as a text in the game's memory (`package.loaded.aiBridgeProbe`) and is removed when read.
+MISSING is not always a problem: `onVehicleReset` and `esc`, for example, may be absent. Send back the whole output.
 
 ## 3. Drive probe (second run; the car moves)
 Load Grid (small), spawn one RWD car (ETK 800) yourself, then, with `beamng-bridge` next to
@@ -85,7 +89,7 @@ brakes at the distance limit (and records the braking), and lists cut runs in th
 ## Unverified (see the tags in mcp_backend.py)
 Rebinding the vehicle's `onPhysicsStep` (the whole time base depends on it); steering_input,
 abs/esc/tcs, `shiftToGearIndex`, wheel node names; DecalRoad calls for road export;
-`safeTeleport` rotation; `getJBeamFilename`. Road ids are not BeamNGpy's ids. The car is
+`safeTeleport` rotation; `getJBeamFilename`. The read-only probe looks most of these up. Road ids are not BeamNGpy's ids. The car is
 adopted, not spawned, and no map is loaded for you.
 
 ## Tests (no game)

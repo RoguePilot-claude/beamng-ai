@@ -49,7 +49,8 @@ def test_every_parameter_has_sane_limits_and_the_built_in_car_passes():
 
 def test_real_fit_loads(fit):
     car = load()
-    assert car["params"] == {k: tuple(v) for k, v in fit["PARAMS_suggested"].items()}
+    newer = {k: PARAMS[k] for k in C.NEWER}  # not in files from before these existed
+    assert car["params"] == {**newer, **{k: tuple(v) for k, v in fit["PARAMS_suggested"].items()}}
     assert list(car["params"]) == list(PARAMS) and not car["poor_fit"]
 
 

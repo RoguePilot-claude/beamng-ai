@@ -24,7 +24,7 @@ class RaceVecEnv(VecEnv):
     def __init__(self, n_envs=256, n_tracks=64, seed=0, randomize=True, tracks=None,
                  max_steps=1500, rand_scale=1.0, random_start=True, off_margin=0.0,
                  narrow_tight=0.0, standing_start=0.0, obs_delay=0.0, obs_delay_spread=0.0,
-                 car_params=None, cmd_delay=None):
+                 car_params=None, cmd_delay=None, drivetrain=None):
         self.rng = np.random.default_rng(seed)
         if not tracks:
             tracks = training_tracks(self.rng, n_tracks, narrow_tight)
@@ -50,7 +50,8 @@ class RaceVecEnv(VecEnv):
         depth = int(np.ceil(self.obs_delay_range[1] / DT - 1e-9)) + 1
         self.history = np.zeros((depth, len(MEASURED), n_envs))  # newest first
         self.n = n_envs
-        self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale, car_params))
+        self.car = VehicleBatch(n_envs, sample_params(n_envs, self.rng, randomize, rand_scale, car_params),
+                                drivetrain)  # engine and gears, or None for the simple power limit
         z = lambda dt=float: np.zeros(n_envs, dtype=dt)
         self.track_id, self.idx = z(int), z(int)          # idx: unwrapped centreline index
         self.s, self.e = z(), z()                         # progress (m), lateral offset (m)
@@ -142,6 +143,8 @@ class RaceVecEnv(VecEnv):
         for a in ("vy", "r", "delta", "axf", "ayf"):
             getattr(c, a)[mask] = 0.0
         c.set_params(mask, sample_params(k, rng, self.randomize, self.rand_scale, self.car_params))
+        if c.drive:
+            c.drive.reset(mask, c.vx, rng if self.randomize else None, self.rand_scale)
         self.delay[mask] = (rng.random(k) < 0.5) if self.randomize and not self.cmd_delay else False
         if self.cmd_delay:
             for name, (centre, spread) in self.cmd_delay.items():

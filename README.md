@@ -42,6 +42,10 @@ driving data instead of the built-in one. Broken files are refused; a file marke
 needs `--allow-poor-fit`. Training saves `training.json` (all options, car, steering range)
 next to the model, and you are warned if a model runs on a different car.
 
+A car file may also have a `drivetrain` section: engine, turbo, converter, gears and shift points,
+listed at the top of `drivetrain.py`. Without it the car has a simple power limit and no gears.
+`steer_curve` and `steer_flex` describe steering that is not proportional; both are off by default.
+
 Run the tests with `.venv\Scripts\python -m pytest tests` (needs `pip install pytest`).
 
 Only load model files you trust: Stable-Baselines3 models can run code when loaded.
@@ -51,6 +55,7 @@ Only load model files you trust: Stable-Baselines3 models can run code when load
 | File | What it does |
 |---|---|
 | `vehicle.py` | Car physics: tyres, weight transfer, brakes, steering |
+| `drivetrain.py` | Optional engine, turbo, torque converter and automatic gearbox |
 | `track.py` | Random tracks, and loading and saving tracks as JSON |
 | `env.py` | Training environment: what the AI sees, its rewards, and crashes |
 | `train.py` | PPO training with checkpoints and resume |

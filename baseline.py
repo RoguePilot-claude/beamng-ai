@@ -6,7 +6,7 @@ Run directly for a headless benchmark: python baseline.py
 import numpy as np
 
 from track import SPACING
-from vehicle import G
+from vehicle import G, steer_for
 
 
 class Baseline:
@@ -38,7 +38,7 @@ class Baseline:
         rear_grip = p["mu"] * p["mass"] * G * p["lf"] / L
         avail = np.minimum(p["f_drive_max"], p["power"] / np.maximum(v, 1.0))
         pedal = np.minimum(pedal, 0.6 * rear_grip / avail)
-        return np.stack([np.clip(delta / c.p["steer_max"], -1, 1), pedal], 1)
+        return np.stack([steer_for(delta, c.p), pedal], 1)
 
 
 class SteadyBaseline(Baseline):

@@ -1,8 +1,9 @@
 """Fitted cars (calibrate.py's output JSON) and the record saved next to each model.
 
 A car is {"name", "sha256", "params": {name: (centre, fraction)}, "cmd_delay": {channel:
-(centre, spread) in s}, ...}, with params laid out like vehicle.PARAMS. car=None
-everywhere means the built-in car with its 0 or 50 ms control lag.
+(centre, spread) in s}, "drivetrain", ...}, with params laid out like vehicle.PARAMS. car=None
+everywhere means the built-in car with its 0 or 50 ms control lag. "drivetrain" is optional
+in the file: settings for drivetrain.py, or None for the simple power limit.
 """
 import datetime
 import hashlib
@@ -13,6 +14,7 @@ import shutil
 import subprocess
 import sys
 
+from drivetrain import problems as drivetrain_problems
 from vehicle import LIMITS, PARAMS, tyre_holds
 
 RECORD = "training.json"
@@ -27,8 +29,9 @@ SANE = {
     "power": (1e4, 2e6), "f_drive_max": (500, 1e5), "brake_g": (0.2, 4), "brake_bias": (0.2, 1),
     "cda": (0.1, 10), "crr": (0.001, 0.1), "roll_split": (0.05, 0.95), "susp_tau": (0.01, 1),
     "steer_max": (0.15, 1.3), "steer_rate": (0.1, 15), "E": (-3, 1), "fx_cap": (0.4, 0.99),
-    "drive_front": (0, 1),
+    "drive_front": (0, 1), "steer_curve": (-0.45, 0.9), "steer_flex": (0, 0.01),
 }
+NEWER = ("steer_curve", "steer_flex")  # files from before these existed get the built-in value
 
 
 class CarError(ValueError):
@@ -44,7 +47,7 @@ def _check(suggested):
     if not isinstance(suggested, dict):
         return ["PARAMS_suggested is missing or not a table: is this calibrate.py's output?"]
     bad = [f"unknown parameter {k}" for k in suggested if k not in PARAMS]
-    bad += [f"missing parameter {k}" for k in PARAMS if k not in suggested]
+    bad += [f"missing parameter {k}" for k in PARAMS if k not in suggested and k not in NEWER]
     good = {}
     for k in PARAMS:
         if k not in suggested:
@@ -112,6 +115,9 @@ def load_car(path, allow_poor_fit=False, allow_synthetic=False):
     bad = _check(d.get("PARAMS_suggested"))
     delay, delay_status, delay_bad = _command_delay(d)
     bad += delay_bad
+    drivetrain = d.get("drivetrain")
+    if drivetrain is not None:
+        bad += drivetrain_problems(drivetrain)
     if bad:
         raise CarError(f"car file {path} cannot be used:\n  " + "\n  ".join(bad))
     notes = d.get("notes")
@@ -126,7 +132,8 @@ def load_car(path, allow_poor_fit=False, allow_synthetic=False):
     guessed = [k for k, o in details.items() if isinstance(o, dict) and o.get("status") == "not_identified"]
     return {"name": os.path.basename(path), "sha256": hashlib.sha256(raw).hexdigest(), "poor_fit": bool(poor),
             "notes": notes, "not_measured": guessed, "cmd_delay": delay, "cmd_delay_status": delay_status,
-            "params": {k: tuple(map(float, d["PARAMS_suggested"][k])) for k in PARAMS}}
+            "drivetrain": drivetrain,
+            "params": {k: tuple(map(float, d["PARAMS_suggested"].get(k, PARAMS[k]))) for k in PARAMS}}
 
 
 def add_car_arguments(ap):
@@ -140,7 +147,7 @@ def add_car_arguments(ap):
 
 def env_options(car=None, args=None):
     """RaceVecEnv keywords for a car and the delay options."""
-    kw = {"car_params": car["params"], "cmd_delay": car["cmd_delay"]} if car else {}
+    kw = {"car_params": car["params"], "cmd_delay": car["cmd_delay"], "drivetrain": car.get("drivetrain")} if car else {}
     if args:
         kw.update(obs_delay=args.obs_delay_ms / 1000, obs_delay_spread=args.obs_delay_spread_ms / 1000)
     return kw
@@ -178,6 +185,8 @@ def car_from_args(args):
         print("  note from the fit:", n)
     if car["not_measured"]:
         print("  not measured, held at the built-in value:", ", ".join(car["not_measured"]))
+    print("  drive:", f"engine and {len(car['drivetrain']['gearbox']['ratios'])} gears from the car file"
+          if car["drivetrain"] else "simple power limit, no gears")
     print(describe_delays(car, args))
     return car
 
@@ -213,6 +222,7 @@ def save_record(folder, options, car=None, car_path=None, resume=None, obs_delay
                 "notes": car["notes"], "not_measured": car["not_measured"],
                 "cmd_delay_status": car["cmd_delay_status"]} if car else {"name": "built-in"},
         "params": {k: list(v) for k, v in params.items()},
+        "drivetrain": car.get("drivetrain") if car else None,
         # (centre, spread); a measurement delay comes on top of the command delay
         "delays": _delays(car, obs_delay),
         "code": {"commit": _git("rev-parse", "HEAD"), "uncommitted_changes": None if changed is None else bool(changed)},
@@ -271,12 +281,15 @@ def _car_mismatch(model_path, car=None):
         return (f"warning: {model_path} has no {RECORD}, so it was probably trained on the built-in car, "
                 f"not {car['name']}")
     trained, now = record.get("params", {}), params_of(car)
+    trained = {**{k: PARAMS[k] for k in NEWER}, **trained}  # older records: these did not exist, so were off
     diff = [k for k in {**trained, **now}
             if k not in trained or k not in now
             or any(not math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) for a, b in zip(trained[k], now[k]))]
+    if record.get("drivetrain") != (car.get("drivetrain") if car else None):
+        diff.append("drivetrain")
     if not diff:
         return None
-    show = [f"{k} {trained[k][0]:.4g} -> {now[k][0]:.4g}" if k in trained and k in now else f"{k} (only in one)" for k in diff]
+    show = [f"{k} {trained[k][0]:.4g} -> {now[k][0]:.4g}" if k in trained and k in now else f"{k} (engine and gears)" if k == "drivetrain" else f"{k} (only in one)" for k in diff]
     return (f"warning: this model was trained on car '{record.get('car', {}).get('name', '?')}' but is running on "
             f"'{car['name'] if car else 'built-in'}'. {len(diff)} parameters differ: "
             + ", ".join(show[:6]) + (", ..." if len(show) > 6 else ""))

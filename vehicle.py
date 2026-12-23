@@ -9,8 +9,11 @@ sensitivity, longitudinal and lateral load transfer with a first-order lag
 brake bias, aero drag, rolling resistance, steering rate limit. When all motion
 (forward, sideways and yaw) is below ~5 m/s it blends to a kinematic model, because
 tyre slip maths is ill-conditioned near 0. vx is signed: a spun car slides backwards.
+Optional: steering that is not proportional, and an engine with gears (drivetrain.py).
 """
 import numpy as np
+
+from drivetrain import Drivetrain
 
 G = 9.81
 
@@ -27,7 +30,7 @@ PARAMS = {
     "B":           (10.0,   0.15),   # tyre stiffness factor
     "C":           (1.90,   0.05),   # tyre shape factor (>1: grip falls past peak)
     "load_sens":   (0.12,   0.40),   # grip lost per unit of extra load ratio
-    "power":       (140e3,  0.30),   # W at the wheels
+    "power":       (140e3,  0.30),   # W at the wheels (this and f_drive_max: only without a drivetrain)
     "f_drive_max": (7500.0, 0.20),   # N, low-speed traction/torque cap
     "brake_g":     (1.10,   0.15),   # max brake force / (m g)
     "brake_bias":  (0.65,   0.08),   # front share of braking
@@ -41,6 +44,9 @@ PARAMS = {
     "E":           (0.95,   0.04),   # tyre curvature: keeps grip in a slide (must stay <= 1)
     "fx_cap":      (0.92,   0.05),   # share of the friction circle drive/brake may use (TCS/ABS)
     "drive_front": (0.0,    0.0),    # share of drive at the front: 0 RWD, 1 FWD, ~0.4 AWD
+    # 0 = wheels turn in proportion to the steering, on a rigid linkage
+    "steer_curve": (0.0,    0.0),    # wheel angle = steer_max * s * (1 + steer_curve * (s^2 - 1))
+    "steer_flex":  (0.0,    0.0),    # rad per m/s^2 the front tyres' self-aligning push turns the wheels back
 }
 
 
@@ -86,18 +92,45 @@ def _redraw_bad_tyres(p, params, rng, scale):
         p[k][bad] = params[k][0]  # car.py has checked that the centre values hold
 
 
+def steer_for(delta, p):
+    """Steering command that gives this road-wheel angle, before any flex (inverse of steer_curve)."""
+    want = np.clip(delta / p["steer_max"], -1, 1)
+    s, k = want, p["steer_curve"]
+    if np.any(k):
+        for _ in range(6):  # Newton; the curve always rises within car.py's limits
+            s = np.clip(s - (s * (1 + k * (s * s - 1)) - want) / (1 + k * (3 * s * s - 1)), -1, 1)
+    return s
+
+
 class VehicleBatch:
     STATE = ("x", "y", "psi", "vx", "vy", "r", "delta", "axf", "ayf")
 
-    def __init__(self, n, params):
+    def __init__(self, n, params, drivetrain=None):
+        """drivetrain: settings for drivetrain.py, or None for the simple power limit."""
         self.n = n
         self.p = params
+        self.drive = Drivetrain(n, drivetrain, params["mass"]) if drivetrain else None
         for k in self.STATE:
             setattr(self, k, np.zeros(n))
 
     def set_params(self, mask, new):
         for k in self.p:
             self.p[k][mask] = new[k]
+        if self.drive:
+            self.drive.set_mass(self.p["mass"])
+
+    def _engine_updates(self, pedal, dt, substeps):
+        """{substep: (throttle, brake, s covered)}: the engine needs fewer steps than the tyres."""
+        count = min(substeps, max(1, int(np.ceil(dt / self.drive.STEP - 1e-9))))
+        edges = np.ceil(np.arange(count + 1) * substeps / count - 1e-9).astype(int)
+        out = {}
+        for a, b in zip(edges[:-1], edges[1:]):
+            q = pedal[a:b] if pedal.ndim == 2 else pedal
+            gas, brake = np.minimum(np.maximum(q, 0), 1), np.minimum(np.maximum(-q, 0), 1)
+            if pedal.ndim == 2:  # a command arriving part-way counts for its share
+                gas, brake = gas.mean(0), brake.mean(0)
+            out[a] = gas, brake, (b - a) * dt / substeps
+        return out
 
     def step(self, steer_cmd, pedal, dt, substeps=5):
         """steer_cmd, pedal in [-1, 1]; pedal > 0 throttle, < 0 brake.
@@ -115,14 +148,22 @@ class VehicleBatch:
         fz_f = m * G * p["lr"] / L / 2
         fz_r = m * G * p["lf"] / L / 2
         fz0 = m * G / 4
+        flexible = p["steer_flex"].any()
+        updates = self._engine_updates(pedal, dt, substeps) if self.drive else {}
 
         for j in range(substeps):
             if j == 0 or steer_cmd.ndim == 2:
                 st, pd = (steer_cmd[j], pedal[j]) if steer_cmd.ndim == 2 else (steer_cmd, pedal)
                 throttle = np.clip(pd, 0, 1)
                 brake = np.clip(-pd, 0, 1)
-                target = np.clip(st, -1, 1) * p["steer_max"]
-            self.delta += np.clip(target - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
+                st = np.clip(st, -1, 1)
+                target = st * p["steer_max"] * (1 + p["steer_curve"] * (st * st - 1))
+            goal = target
+            if flexible:
+                # the push grows with cornering and is gone once the front tyres slide (slip of 2.5 / B)
+                slip = np.abs(self.delta - np.arctan2(self.vy + self.r * p["lf"], np.maximum(np.abs(self.vx), 1.0)))
+                goal = target - p["steer_flex"] * self.ayf * np.maximum(1 - slip * p["B"] / 2.5, 0.0)
+            self.delta += np.clip(goal - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
             d = self.delta
             vx = self.vx
             # w = 1: tyre dynamics, 0: kinematic crawl. Uses total motion, so a slide or
@@ -141,7 +182,11 @@ class VehicleBatch:
             fmax = mu * fz
 
             # longitudinal: open diffs, bias-split brakes
-            f_drive = throttle * np.minimum(p["f_drive_max"], p["power"] / np.maximum(np.abs(vx), 1.0))
+            if self.drive:
+                if j in updates:  # its force is then held until the next update
+                    f_drive = self.drive.force(*updates[j][:2], vx, updates[j][2])
+            else:
+                f_drive = throttle * np.minimum(p["f_drive_max"], p["power"] / np.maximum(np.abs(vx), 1.0))
             f_brake = brake * p["brake_g"] * m * G * rolling
             bf = f_brake * p["brake_bias"] / 2
             br = f_brake * (1 - p["brake_bias"]) / 2

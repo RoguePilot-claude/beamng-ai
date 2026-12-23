@@ -652,11 +652,13 @@ class McpBridge(bridge_core.BaseBridge):
 
     def _run_frames(self, frames, start, prefix=""):
         """Step whole frames and wait for the last: the count is about right and stands still."""
-        last = [start, time.monotonic()]
+        last, flushed = [start, time.monotonic()], self.flush_steps
         # not measured yet: only standing still for a while counts
         enough = start + (frames - 0.5) * self._per_frame if self._per_frame else math.inf
 
         def stopped(r):
+            if self.flush_steps > flushed + 1 and r["n"] > start:
+                return True  # every answer needs a flush step, so the count never stands still
             if r["n"] != last[0]:
                 last[:] = r["n"], time.monotonic()
                 return r["n"] < start

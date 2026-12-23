@@ -30,7 +30,7 @@ def test_runs_adapt_to_the_defaults(tmp_path):
     runs, meta = record(tmp_path)
     cap = 80 / 3.6
     assert meta["limits"] == {"max_speed_ms": cap, "max_distance_m": 300.0}
-    assert len(runs) == 22 and all(c["reason"] == "distance" for c in meta["cut_short"])
+    assert len(runs) == 24 and all(c["reason"] == "distance" for c in meta["cut_short"])
     assert max(speed(r) for rows in runs.values() for r in rows) <= cap
     # run 2, full throttle: ends at the cap and keeps its coast-down
     assert any(float(r["pedal"]) == 0 for r in runs[2])
@@ -41,6 +41,14 @@ def test_runs_adapt_to_the_defaults(tmp_path):
     for rows in circles:  # about 3 s at the cap, not the 80 s limit
         held = [r for r in rows if speed(r) >= cap - 1.5]
         assert not held or len(held) * 0.05 < 5
+
+
+def test_steer_flicks_are_never_cut_short(tmp_path):
+    runs, meta = record(tmp_path, max_speed=30 / 3.6, max_distance=100.0)
+    assert not {23, 24} & {c["run"] for c in meta["cut_short"]}
+    for n, first in ((23, 0.6), (24, -0.6)):
+        steer = [float(r["steer"]) for r in runs[n]]
+        assert steer.count(first) == steer.count(-first) == 20
 
 
 def test_braking_at_the_distance_limit_is_recorded(tmp_path):

@@ -41,6 +41,7 @@ Attributes to read: `steer`, `pedal`, `last`, `deterministic`, `delta_source` ("
 | `cg_world()` | CG (x, y, z) in world coordinates |
 | `mass_properties()` | optional; dict with `total_mass` or `mass` |
 | `teleport_to_start()` | car stationary and undamaged at the start pose |
+| `check_start()` | optional; `reset()` calls it 2 s after the teleport. Raise if the car is not at its start pose |
 | `road_network()` | `{id: {"edges": [{"left", "middle", "right": (x, y, z)}]}}` |
 | `describe()` | optional one-line text for probe check 1 |
 | `close()` | disconnect |

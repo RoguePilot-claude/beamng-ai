@@ -45,3 +45,54 @@ def test_close_puts_the_gearbox_mode_back(reports):
         assert game.v < 0.5 and game.inp["parkingbrake"] == 1 and game.inp["brake"] == 0
     finally:
         game.close()
+
+
+class Shifts(Gears):
+    """Choosing a gear switches an arcade car to realistic, as one source says of the game."""
+
+    def shift(self, index):
+        super().shift(index)
+        self.mode = "realistic"
+
+
+def wait_for(done):
+    end = time.monotonic() + 2
+    while not done() and time.monotonic() < end:
+        time.sleep(0.02)
+    return done()
+
+
+@pytest.mark.parametrize("stepping", [True, False], ids=["paused", "real_time"])
+def test_a_gear_command_alone_also_counts(stepping):
+    game = Shifts(True)
+    try:
+        b = mcp_backend.McpBridge(*mcp_backend.find_server(game.port))
+        b.spawn_car()
+        assert b.start_stepping()
+        if not stepping:
+            b._ge("be:setPhysicsRunning(true)")
+            b.stepping = False
+        b.apply(gear=2, brake=1.0)
+        b.step(0.1)
+        assert wait_for(lambda: game.mode == "realistic") and game.asked == []
+        b.sample()  # a report made after the change must not pass for the player's mode
+        b.close()
+        assert wait_for(lambda: game.mode == "arcade")
+        assert wait_for(lambda: game.inp["parkingbrake"] == 1 and game.inp["brake"] == 0)
+    finally:
+        game.close()
+
+
+def test_without_a_gear_command_the_gearbox_is_left_alone():
+    game = Shifts(True)
+    try:
+        b = mcp_backend.McpBridge(*mcp_backend.find_server(game.port))
+        b.spawn_car()
+        assert b.start_stepping()
+        b.apply(brake=1.0)
+        b.step(0.1)
+        b.close()
+        time.sleep(0.2)
+        assert game.asked == [] and game.mode == "arcade"
+    finally:
+        game.close()

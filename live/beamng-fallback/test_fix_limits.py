@@ -78,10 +78,10 @@ def test_calibrate_is_cut_short_and_marked(tmp_path, monkeypatch, capsys):
         watch.stop = True
         game.close()
     text, x_when_asked = asked[0]
-    assert x_when_asked == 0 and "22 runs" in text and "80 km/h" in text and "m in every direction" in text
+    assert x_when_asked == 0 and "24 runs" in text and "80 km/h" in text and "m in every direction" in text
     meta = json.load(open(out + ".meta.json"))
     assert {c["reason"] for c in meta["cut_short"]} == {"distance"}  # targets adapt to the speed cap
-    assert max(int(r["run"]) for r in csv.DictReader(open(out))) == 22
+    assert max(int(r["run"]) for r in csv.DictReader(open(out))) == 24
     print(f"calibrate top {watch.v * 3.6:.1f} km/h, furthest {watch.d:.0f} m, "
           f"cut runs {len(meta['cut_short'])}")
     assert watch.v * 3.6 <= 81 and watch.d <= 150 + 60

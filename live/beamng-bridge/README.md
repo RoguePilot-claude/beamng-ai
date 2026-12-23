@@ -62,10 +62,11 @@ Check 8 is not covered. Checks 3 and 6 mention BeamNGpy-backend details.
 `time,x,y,psi,vx,vy,r,delta,steer,pedal,manoeuvre,run,ax,ay` plus `<out>.meta.json`.
 `steer, pedal` are the command held from that row's time to the next. Each run starts from rest.
 Run 1 is a short low-speed `circle` used to check the turn direction; the first `accel` at pedal 1.0
-includes the coast-down. 22 runs: 1 check, 2 accel (1.0, 0.5), 2 brake (-1, -0.4), 6 circles
+includes the coast-down. 24 runs: 1 check, 2 accel (1.0, 0.5), 2 brake (-1, -0.4), 6 circles
 (±0.15, ±0.3, ±0.6), 4 step steers (±0.1, ±0.25), then 3 `brake_turn` (24, 22, 18 m/s; settle into the turn,
-then brake with steer held), 2 `power_turn` (12 m/s), a repeat full-throttle `accel` and a repeat full
-`brake` from 20 m/s. A spinning run is cut 1 s after the spin starts.
+then brake with steer held), 2 `power_turn` (12 m/s), a repeat full-throttle `accel`, a repeat full
+`brake` from 20 m/s, and 2 `steer_flick` (20 km/h, 1 s straight, 1 s at +0.6, 1 s at -0.6, 1 s straight, brake; the second
+mirrored), which show how fast the wheels turn. A spinning run is cut 1 s after the spin starts.
 
 From the command line the runs stay within 80 km/h (`--max-speed`) and 300 m of their start (`--max-distance`):
 speed targets above the cap are lowered to just under it, `accel` ends there (the coast-down stays), circles end

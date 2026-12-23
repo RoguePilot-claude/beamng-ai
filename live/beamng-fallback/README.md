@@ -55,8 +55,8 @@ command, only in the main thread and only if you have no handler of your own, an
 it prints one line: press J, and press J again if the game is still paused. A second Ctrl+C does not cut
 this short. An in-game reset stops the program; start it again.
 If the game hangs, `close()` can take about 20 s, and Ctrl+C is ignored meanwhile.
-If the game reported the gearbox mode (`electrics.values.gearboxMode`, unconfirmed), `close()` puts it
-back once the car is at rest; otherwise check it in the game. The parking brake stays on.
+After any gear or gearbox command (choosing a gear may switch an arcade car to realistic), `close()` puts the
+gearbox mode back, if the game reported it (`electrics.values.gearboxMode`, unconfirmed), once the car is at rest; otherwise check it in the game. The parking brake stays on.
 `apply()` raises `ValueError` for steering outside -1..1, other inputs outside 0..1, or NaN.
 If the speed cannot be read, the car gets full brake. In arcade mode a brake held at rest may select
 reverse, so then check the car.
@@ -72,6 +72,8 @@ brakes at the distance limit (and records the braking), and lists cut runs in th
 ## Safety and errors
 - No throttle is accepted until the watchdog's clock (the vehicle physics-step hook) has been
   seen to tick. If it never ticks, `prepare` raises and nothing drives.
+- 2 s after each `reset()` the car must be within 3 m of its start and 30 degrees of how it stood there.
+  If not, one line says how far off it is, the program stops and no more throttle is accepted.
 - If the vehicle is reloaded or reset outside the program, one `McpError` says so.
 - Each program run has its own session id, so a second run on the same car works. Run one at a time.
 - `calibrate` measures the delays at the end (the car moves again) and writes `input_delay_s`,
@@ -88,4 +90,4 @@ adopted, not spawned, and no map is loaded for you.
 
 ## Tests (no game)
     pip install numpy pytest lupa
-    python -m pytest -q          # about 3 minutes, mostly the 22-run calibration
+    python -m pytest -q          # about 3 minutes, mostly the 24-run calibration

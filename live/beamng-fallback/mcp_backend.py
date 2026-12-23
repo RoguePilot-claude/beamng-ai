@@ -38,6 +38,8 @@ STEP_MARGIN = 0.1  # paused stepping: sim time is predictable, so very little is
 # Longest paused step of a moving car under a speed cap: inputs only change between steps.
 SLICE = 0.05
 STOP_WAIT = 10.0  # s close() waits to see the car at rest
+# After our own teleport the car must be this close to its start, and point the same way.
+START_DISTANCE, START_ANGLE = 3.0, 30.0  # m, degrees
 NOT_CONFIRMED = ("Could not confirm the car stopped: press J in the game, and press J again "
                  "if it is still paused.")
 WATCHDOG = 0.5  # real time, default of --watchdog
@@ -383,6 +385,18 @@ class Interrupts:
 interrupts = Interrupts()
 
 
+class NotAtStart(McpError, bridge_core.PlainError):
+    """Our own teleport did not put the car back where it started."""
+
+
+def angle_between(a, b):
+    """Degrees between two vectors; NaN if either is unusable."""
+    size = math.hypot(*a) * math.hypot(*b)
+    if not 0 < size < math.inf:
+        return math.nan
+    return math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)) / size))))
+
+
 class McpBridge(bridge_core.BaseBridge):
     catch_signals = True  # False: the program handles Ctrl+C itself
 
@@ -659,6 +673,7 @@ class McpBridge(bridge_core.BaseBridge):
         self._pending.update(inputs)
         if gear is not None:
             self._gear = gear
+            self._mode_changed = True  # shiftToGearIndex may switch arcade to realistic [UNCONFIRMED]
         if not self.stepping:  # real time: act now
             self._ge(self._command(0.0))
 
@@ -784,6 +799,19 @@ class McpBridge(bridge_core.BaseBridge):
         self._expect_reload = True
         if self.stepping:
             self._store(self._collect(self._step_ticks(1)))
+
+    def check_start(self):
+        """Raise unless the car is where it started, facing the same way and upright as then.
+        After that no throttle is accepted: every run would head somewhere nobody cleared."""
+        s = self.sample()
+        off = math.dist(s["pos"], self.start["pos"])
+        turned = angle_between(s["dir"], self.start["dir"])
+        tilted = angle_between(s["up"], self.start["up"])
+        if off <= START_DISTANCE and turned <= START_ANGLE and tilted <= START_ANGLE:
+            return  # NaN gets past none of these
+        self.reset_seen = True
+        raise NotAtStart(f"stopping: moving the car back to its start put it {off:.1f} m away, turned "
+                         f"{turned:.0f} degrees and tilted {tilted:.0f} degrees from how it stood")
 
     def road_network(self):
         return json.loads(self.mcp.run_lua(r"""

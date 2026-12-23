@@ -126,4 +126,4 @@ class BridgeContract:
         with open(out) as f:
             rows = list(csv.DictReader(f))
         assert list(rows[0]) == bridge_core.CSV_FIELDS
-        assert int(rows[-1]["run"]) == 22
+        assert int(rows[-1]["run"]) == bridge_core.CALIBRATE_RUNS == 24

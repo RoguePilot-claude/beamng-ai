@@ -125,9 +125,10 @@ def test_calibrate_end_to_end(tmp_path):
     with open(out) as f:
         rows = list(csv.DictReader(f))
     assert list(rows[0]) == bc.CSV_FIELDS
-    assert {r["manoeuvre"] for r in rows} == {"accel", "brake", "circle", "step_steer", "brake_turn", "power_turn"}
+    assert {r["manoeuvre"] for r in rows} == {"accel", "brake", "circle", "step_steer", "brake_turn", "power_turn",
+                                           "steer_flick"}
     runs = [int(r["run"]) for r in rows]
-    assert runs == sorted(runs) and runs[-1] == 22
+    assert runs == sorted(runs) and runs[-1] == 24
     meta = json.load(open(out + ".meta.json"))
     assert meta["wheelbase"] == pytest.approx(2.8) and meta["lf"] == pytest.approx(1.2)
 
@@ -182,6 +183,19 @@ def test_power_turns_and_repeats(recorded):
         assert cmds.count((steer, 0.1)) == 20 and cmds.count((steer, pedal)) == 60
     assert runs[21][0]["manoeuvre"] == "accel" and set(col(runs[21], "pedal")) == {1.0}
     assert runs[22][0]["manoeuvre"] == "brake" and max(col(runs[22], "vx")) < 21
+
+
+def test_steer_flicks_swing_the_wheel_inside_the_run(recorded):
+    for n, first in ((23, 0.6), (24, -0.6)):
+        rows = recorded[n]
+        assert {r["manoeuvre"] for r in rows} == {"steer_flick"}
+        steer, pedal = col(rows, "steer"), col(rows, "pedal")
+        changes = [i for i in range(1, len(steer)) if steer[i] != steer[i - 1]]
+        assert [steer[i] for i in changes] == [first, -first, 0.0] and steer[0] == 0.0
+        assert changes[1] - changes[0] == changes[2] - changes[1] == 20  # 1.0 s each way
+        assert col(rows, "vx")[changes[0] - 20] == pytest.approx(20 / 3.6, abs=0.3)  # 1 s straight
+        assert max(col(rows, "vx")) < 6.5
+        assert set(steer[changes[2]:]) == {0.0} and pedal[-1] == -1.0 and col(rows, "vx")[-1] < 1.5
 
 
 def test_no_repeated_samples_at_phase_changes(recorded):

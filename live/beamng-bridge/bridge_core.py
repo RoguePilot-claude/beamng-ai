@@ -18,7 +18,7 @@ import numpy as np
 import conventions as cv
 
 STEPS_PER_SECOND = 60
-CALIBRATE_RUNS = 22
+CALIBRATE_RUNS = 24
 PROBE_MAX_SPEED = 30.0  # km/h
 CALIBRATE_MAX_SPEED = 80.0  # km/h
 CALIBRATE_MAX_DISTANCE = 300.0  # m from the start of each run
@@ -51,6 +51,10 @@ def find_rwd_config(available, model):
 
     walk(available)
     return min(found)[1] if found else None
+
+
+class PlainError(RuntimeError):
+    """Its message is all the user needs: the command line prints it without a traceback."""
 
 
 class BaseBridge(abc.ABC):
@@ -99,6 +103,10 @@ class BaseBridge(abc.ABC):
 
     def describe(self):
         return "connected"
+
+    def check_start(self):
+        """Called by reset() once the car has settled: raise if it is not back at its start,
+        facing the same way. Does nothing in a backend that cannot tell."""
 
     # ---- driving API ---------------------------------------------------------
     def applied(self):
@@ -159,6 +167,7 @@ class BaseBridge(abc.ABC):
         self.teleport_to_start()
         self._prev = self.last = None
         self.step(2.0)
+        self.check_start()
         self.select_drive()
         self.send(0.0, 0.0)
         self.step(0.5)
@@ -457,6 +466,17 @@ def power_turn(rec, v0, steer, pedal):
     rec.drive(until_stop_or_spin((steer, pedal)), 3.0)
 
 
+def steer_flick(rec, steer):
+    """Swing the wheel hard one way, across to the other and back, at 20 km/h. The changes are
+    big and quick enough to show how fast the wheels turn; smaller ones only show a delay."""
+    rec.new_run("steer_flick")
+    target = rec.capped(20 / 3.6)
+    rec.drive(straight_to(target), 60)
+    for angle in (0.0, steer, -steer, 0.0):
+        rec.drive(lambda s, t: (angle, hold_speed(target, s["vx"])), 1.0)
+    rec.drive(until_stop_or_spin((0.0, -1.0)), 30)
+
+
 def run_up(rec, target):
     """Hold `target` straight for 20 s, ending sooner where the distance limit needs it, so
     that there is room left for 5 s of steering and the braking."""
@@ -532,6 +552,8 @@ def calibrate(bridge, out, max_speed=None, max_distance=None):
         rec.new_run("brake")
         rec.drive(straight_to(rec.capped(20.0)), 60)
         rec.drive(until_stop_or_spin((0.0, -1.0)), 30)
+        steer_flick(rec, 0.6)
+        steer_flick(rec, -0.6)
 
     bridge.send(0.0, -1.0)
     with open(out + ".meta.json", "w") as f:
@@ -738,11 +760,14 @@ def main(argv=None, backend=None):
 
 
 def cli(argv=None, backend=None):
-    """main() for the command line: Ctrl+C ends with one line, after main() has stopped the car."""
+    """main() for the command line: Ctrl+C and a PlainError end with one line, after main() has
+    stopped the car."""
     try:
         main(argv, backend)
     except (KeyboardInterrupt, EOFError):
         raise SystemExit("Stopped by you.")
+    except PlainError as e:
+        raise SystemExit(str(e))
 
 
 if __name__ == "__main__":

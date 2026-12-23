@@ -134,7 +134,7 @@ Don't change them again until you have finished.
 
     & $py beamng-fallback\mcp_backend.py calibrate --out cal.csv
 
-Good: it prints `run 1:` up to `run 22:`, and then the PowerShell prompt comes back with no error.
+Good: it prints `run 1:` up to `run 24:`, and then the PowerShell prompt comes back with no error.
 It takes a long time, 15 minutes or more [CHECK]. A spin during circle, brake_turn or power_turn runs is expected.
 
 **Stop** (see "How to stop") if the car is about to leave the map or hit something, rolls over or is damaged,

@@ -157,7 +157,11 @@ def drive(port, max_speed=30.0):
 
         def heading():
             before = bridge_core.cv.heading(b.start["dir"])
-            b.reset()
+            try:
+                b.reset()
+            except mcp_backend.NotAtStart as e:
+                results["start"] = ("FAIL", str(e))  # for the exit code
+                return f"FAIL, {e}"
             return f"start {before:.2f} rad, after reset {b.read_state()['psi']:.2f} rad"
 
         ask("reset keeps the heading", heading)

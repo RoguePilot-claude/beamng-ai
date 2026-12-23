@@ -69,8 +69,8 @@ between now and step 6.
 
     & $py beamng-fallback\mcp_backend.py calibrate --out cal.csv
 
-It prints `run 1:` to `run 22:`: full-throttle runs, hard stops, circles that end in a slide, braking while
-turning. Expect at least 15 minutes, possibly much longer. It runs slower than real time, which is fine.
+It prints `run 1:` to `run 24:`: full-throttle runs, hard stops, circles that end in a slide, braking while
+turning, and two quick left-right swings at 20 km/h. Expect at least 15 minutes, possibly much longer. It runs slower than real time, which is fine.
 At the end it moves the car again to time the controls.
 When it finishes you have `cal.csv` and `cal.csv.meta.json`.
 

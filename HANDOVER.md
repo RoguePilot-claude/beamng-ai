@@ -6,7 +6,7 @@ For Duet and the cloud sessions taking over. This file stands alone.
 
 - **Goal:** a machine-learning driver, trained in our own fast car simulator, that drives in BeamNG.drive.
 - **Where we are:** the driver works in the simulator. The program that connects it to the real game is nearly finished, but **it has never run against the real game**, only against a fake game server.
-- **Next:** four small code items, one full test run, finish the guide, then the user (call them **Rogue**, they/them) tries it in the game, step by step.
+- **Next:** the four small code items are done (see below). Rogue called off the second safety review and the full bench: it's a game, not real life. Left: finish the guide, then the user (call them **Rogue**, they/them) tries it in the game, step by step.
 - **No live driving before the "Ready for the game" list below is complete.**
 
 ## Rules from Rogue
@@ -39,11 +39,11 @@ For Duet and the cloud sessions taking over. This file stands alone.
 | `models/run3a/final.zip` | Best driver so far: 799 of 800 standard test tracks |
 | `eval-scripts` | Old one-off comparison scripts, not maintained |
 
-The four `live/beamng-*` folders are an exact copy of local commit `4b8ebaa`. They came out of two contest rounds between five sessions; the other entries stay on the Linux PC and aren't needed.
+At commit `37e45d6` the four `live/beamng-*` folders are an exact copy of local commit `4b8ebaa`; items 1 to 4 below were added on top. They came out of two contest rounds between five sessions; the other entries stay on the Linux PC and aren't needed.
 
 ## Set up on a clean Linux machine
 
-Used so far: Debian 13, Python 3.13.5.
+Used so far: Debian 13 with Python 3.13.5, and a clean cloud machine with Python 3.13.18.
 
 ```
 git clone https://github.com/RoguePilot-claude/beamng-ai && cd beamng-ai && git checkout live
@@ -53,12 +53,14 @@ pip install numpy==2.5.5 scipy==1.18.1 lupa==2.9 pytest==9.2.0 stable_baselines3
 export BEAMNG_AI=$PWD PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 ```
 
+If `download.pytorch.org` is blocked, leave out `--index-url ...`: the same torch version from PyPI works too, but is a much bigger download.
+
 Tests (one suite at a time):
 
 ```
 (cd live/beamng-bridge   && python -m pytest -q -p no:cacheprovider)
 (cd live/beamng-drive    && python -m pytest -q -p no:cacheprovider)
-(cd live/beamng-fallback && python -m pytest -q -p no:cacheprovider)     # about 7 minutes
+(cd live/beamng-fallback && python -m pytest -q -p no:cacheprovider)     # about 11 minutes in the cloud
 (cd live/beamng-calibrate && for t in test_calibrate test_crawl_energy test_proposed review_tests test_bridge_e2e; do python $t.py || echo "FAILED $t"; done; rm -f e2e.csv*)
 ```
 
@@ -72,7 +74,7 @@ python judge.py ../ --match "twice while" --jobs 1   # one group
 
 Results go to `live/judge/results/`. Many cases depend on timing, so an overloaded machine causes false failures. Only `--jobs 2` has been used for full runs; before using more, check that a few timing cases still give the same result. `connect()` takes `max_speed` in km/h, which the bench detects. Paths under `/home/desktop` in its docs are from the old PC.
 
-These exact steps have not been tried on a clean cloud machine. From a fresh clone on Rogue's Windows PC, with `BEAMNG_AI` set to the repo root, the drive suite gave 75 passed, 1 skipped and 4 failed. The 4 are `test_calibrate_refuses`, because that PC's Python has no `scipy`.
+The set-up and the four suites were run this way on a clean cloud machine, with torch from PyPI. From a fresh clone on Rogue's Windows PC, with `BEAMNG_AI` set to the repo root, the drive suite gave 75 passed, 1 skipped and 4 failed. The 4 are `test_calibrate_refuses`, because that PC's Python has no `scipy`.
 
 ## State of the tests
 
@@ -82,50 +84,47 @@ All on the fake game.
 |---|---|---|
 | `7fff507` | The older 224-case bench | Two groups had failures: `drive.py` with 200 ms replies in real time (it refuses to start, which is safe), and the first version's own tests, which no longer match by design |
 | `e62cf94` | All four suites | drive 79 passed, bridge 53, fallback 106 (1 skipped in drive and in bridge); 5 calibrate scripts OK |
-| **`4b8ebaa` (this one)** | Only `test_r2_*.py` and `test_fix_limits.py` in fallback | 59 passed. **Full suites and bench not run** |
+| `4b8ebaa` (as handed over) | Only `test_r2_*.py` and `test_fix_limits.py` in fallback | 59 passed. **Full suites and bench not run** |
+| **This version** | All four suites, in the cloud | drive 79 passed, bridge 55, fallback 150 (1 skipped in drive and in bridge); 5 calibrate scripts OK. Bench not run |
 
 The 333-case bench has only been run in full on a different entry (`results/S5r2.txt`). It has never been run on this code.
 
 ## What is left, in order
 
-### 1. Quick-steer runs in the recording
+### 1. Quick-steer runs in the recording: done
 
-**Why:** the fitted steering speed (`steer_rate`) comes out 120-150% too high. The recordings hold no big, fast steering change, so the fit trades a faster rate for a false 20-30 ms delay. The study only looked good because its circle runs released the wheel from 0.6 to 0 at the distance limit; its `step_steer` runs were cut before they steered. The stored recordings confirm this part.
+`calibrate()` now makes 24 runs. Runs 23 and 24 (`steer_flick`) go straight at 20 km/h for 1 s, then steer +0.6, -0.6 and 0 for 1 s each and brake; the second is mirrored. Before, the recordings held no big, fast steering change, so the fit traded a faster steering speed for a false delay.
 
-**Do:** in `calibrate()` in `bridge_core.py`, after run 22 so existing run numbers stay the same, add two runs with the new manoeuvre name `steer_flick`: go straight up to 20 km/h, hold it 1 s with steer 0, then +0.6 for 1 s, -0.6 for 1 s, 0 for 1 s, brake. The second run is mirrored. The changes must happen inside the run, not on its first row.
+Recorded once per car at 80 km/h and 300 m, then fitted with and without runs 23-24, with the same noise:
 
-**Update:** `CALIBRATE_RUNS`, the README, and the checks that expect 22 runs: `bridge_contract.py`, `test_bridge.py`, `test_r2_adapt.py`, `test_fix_limits.py`, and the bench's `ref/csv.json` (then its `MANIFEST.sha256`).
+| Car | Fit | `steer_rate` | Status | Steering delay | 3 s position error (median, 50 / 80 km/h) |
+|---|---|---|---|---|---|
+| A, true 1.90, no delay | without | 2.90 (+52%) | weak | 30 ms | 0.25 / 0.27 m |
+| A | **with** | **1.97 (+4%)** | identified | 10 ms | 0.11 / 0.13 m |
+| B, true 1.48, 60 ms | without | 1.60 (+8%, the model's base value) | not identified | 90 ms | 0.25 / 0.23 m |
+| B | **with** | **1.52 (+3%)** | identified | 70 ms | 0.10 / 0.17 m |
 
-**Check:** record car A (see `limits-study/study.py`) at 80 km/h and 300 m, and fit it with and without runs 23-24. Expect `steer_rate` within about 15% of 1.9, steering delay near 0, and the 3 s position error near 0.10 m instead of 0.22-0.28 m. Repeat with car B, which has a real delay. If it doesn't help, test the theory first: `calibrate.py ../limits-study/out/A_0_0_lit.csv --vehicle vehicle_proposed.py --cmd-delay 0 --no-delay-check -o d0.json` should give about 1.9.
+Car C was not fitted. `cda` is still up to 13% off, as before.
 
-### 2. Gearbox mode after a gear command
+### 2. Gearbox mode after a gear command: done
 
-A third-party source says `shiftToGearIndex` can switch an arcade car to realistic. `close()` only restores the player's mode after `set_shift_mode()`. Make any gear command count as a possible change too.
+A third-party source says `shiftToGearIndex` can switch an arcade car to realistic. Any gear command now counts as a possible change, so `close()` puts the player's mode back after one. It still can't if the game never reports its mode.
 
-### 3. Check the direction after a teleport
+In arcade mode a foot brake held at rest is reverse throttle, and set-up holds it for seconds. The car now uses the parking brake there by itself, unless the game reports the realistic mode (`test_r3_arcade.py`). Without this a fake car that can reverse drove off backwards during set-up.
 
-`quatFromDir(-dir, up)` is supported by BeamMP's code but not proven for `safeTeleport`. After `teleport_to_start()`, compare heading and position with the start. If they are off by more than 30 degrees or 3 m, stop with one clear line.
+### 3. Check the direction after a teleport: done
 
-### 4. Fuller read-only probe
+`quatFromDir(-dir, up)` is supported by BeamMP's code but not proven for `safeTeleport`. `reset()` now calls `check_start()` 2 s after each teleport. If the car is more than 3 m from its start, or turned or tilted more than 30 degrees, it stops with one line, and no throttle is accepted after that.
 
-`mcp_probe.py` **without** `--drive` should also print the items below. It must stay strictly read-only: no input, hook, gearbox change, pause or `rawset`. Give each item its own `pcall`, and keep the output to one screen Rogue can paste, ending in a plain found / missing / different summary.
+### 4. Fuller read-only probe: done
 
-- `type()` of: `obj.getPhysicsDt`, `obj.getVelocityXYZ`, `obj.getPosition`, `enablePhysicsStepHook`, `onVehicleReset`, `onPhysicsStep`, `onGraphicsStep`, `input.updateGFX`, `controller.mainController.setGearboxMode` and `.shiftToGearIndex`, `be.physicsStep`, `be.setPhysicsRunning`
-- `obj:getPhysicsDt()`, `veh:getJBeamFilename()`
-- `electrics.values`: `gearboxMode`, `gear`, `gearIndex`, `abs`, `esc`, `tcs`, `hasABS`, `steering_input`
-- each wheel's `name`, `node1`, `node2`, and node2 minus node1 as forward / left / up parts of the car
+`mcp_probe.py` without `--drive` now also looks up the functions, physics tick, model, `electrics.values` and wheel nodes that the bridge needs, and ends in FOUND / MISSING / DIFFERENT. It needs a spawned car and an unpaused game for that part. The car's answer is parked for a moment in `package.loaded.aiBridgeProbe` and then removed; nothing else is written.
 
-### 5. Review and full test
+### 5. Review and full test: called off
 
-1. Have a session that didn't write the code read the changes since `7fff507`, looking for any way the car keeps driving. The previous director read the `4b8ebaa` changes and found nothing wrong, but that is not a full review.
-2. Run all four suites, then the full bench once. Rerun any timing failure on its own.
-3. Regenerate the `SHA256SUMS` files.
+A first review ran and led to the arcade fix above. Rogue decided that more safety work is overkill for a game, so there is no second review and the 333-case bench has **not** been run on this code. All four suites have.
 
-**Judging the bench:** any case where the car doesn't stop blocks us. Things to know:
-- Reset on the spot at standstill with no callback can't be detected, so "can't tell" is right.
-- A step request still in flight when the driver dies can pause the game again with throttle held. Pressing J a second time stops the car. This is accepted and belongs in the guide.
-- The other entry failed "signal twice while a request hangs": its car stopped, but the program was still running after 25 s. This code uses shorter waits and should take about 20 s at worst; not measured.
-- The fit comparison is strict. Item 1 should improve it.
+If the bench is ever run: reset on the spot at standstill with no callback can't be detected, so "can't tell" is right. A step request still in flight when the driver dies can pause the game again with throttle held; pressing J a second time stops the car.
 
 ### 6. Finish the guide
 
@@ -143,7 +142,8 @@ Plain words, short steps, exact Windows commands, what Rogue should see, and wha
 
 ### Ready for the game
 
-- [ ] Items 1-6 done, suites and bench passed on the final commit
+- [x] Items 1-4 done, all four suites passed
+- [ ] The guide is finished
 - [ ] `scipy` installed in the Windows PC's Python environment (`calibrate.py` can't start without it)
 - [ ] Files on the Windows PC, `SHA256SUMS` checked, suites run there. Ctrl+C and Ctrl+Break on Windows are untested
 - [ ] Rogue has run the new read-only probe and its output has been checked
@@ -162,5 +162,5 @@ From public code and docs. None of the sources says it was tested on 0.41.
 
 - **Supported:** `gearboxMode`, `setGearboxMode`, `getVelocityXYZ`, `getPosition`, `enablePhysicsStepHook`, `input.event(name, value, 2)`, `safeTeleport`, `getJBeamFilename`, wheel `name` and `node1`, and a held brake selecting reverse in arcade mode.
 - **No evidence:** R calling a global `onVehicleReset` (the position-jump check is the backup), replacing `onPhysicsStep` / `onGraphicsStep` (start-up checks that the clock ticks), `input.updateGFX` by hand while paused, whether `be:physicsStep` is synchronous, the names `abs` / `esc` / `tcs`.
-- **Wrong without an error message:** a brake sent while paused may not arrive; the wheel axle direction (`node1` to `node2`) could flip the steering sign; a teleport could leave the car facing backwards.
+- **Wrong without an error message:** a brake sent while paused may not arrive; the wheel axle must point sideways (which end is `node1` doesn't matter, `conventions.wheel_angle` handles both); a teleport could leave the car facing backwards (now checked, item 3).
 - BeamNGpy can't connect to the Steam version, which is why we use the game's MCP server: Options > Advanced > General > Enable MCP server, hidden while the simplified options menu is on.

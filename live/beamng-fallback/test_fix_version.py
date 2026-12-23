@@ -1,4 +1,3 @@
-import subprocess
 import warnings
 from pathlib import Path
 
@@ -13,9 +12,8 @@ from fake_mcp_server import FakeGame  # noqa: E402
 
 def original_vehicle_code():
     """VE_INSTALL as first committed: what may still be loaded in the car."""
-    root = Path(__file__).parent.parent
-    first = subprocess.check_output(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=root, text=True).strip()
-    text = subprocess.check_output(["git", "show", f"{first}:beamng-fallback/mcp_backend.py"], cwd=root, text=True)
+    root = Path(__file__).parent.parent  # this repo's history does not hold it, so there is a copy
+    text = (root / "judge/base/first_mcp_backend.txt").read_text(encoding="utf-8")
     return text.split('VE_INSTALL = r"""')[1].split('"""')[0]
 
 

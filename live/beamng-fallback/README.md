@@ -62,8 +62,8 @@ If the game hangs, `close()` can take about 20 s, and Ctrl+C is ignored meanwhil
 After any gear or gearbox command (choosing a gear may switch an arcade car to realistic), `close()` puts the
 gearbox mode back, if the game reported it (`electrics.values.gearboxMode`, unconfirmed), once the car is at rest; otherwise check it in the game. The parking brake stays on.
 `apply()` raises `ValueError` for steering outside -1..1, other inputs outside 0..1, or NaN.
-If the speed cannot be read, the car gets full brake. In arcade mode a brake held at rest may select
-reverse, so then check the car.
+If the speed cannot be read, the car gets full brake. In arcade mode a brake held at rest selects
+reverse, so unless the game reports the realistic mode, the car itself uses the parking brake there instead.
 
 ### Speed and distance limits
 The cap is held by the vehicle: your commands unchanged until 0.5 m/s under it, never a brake below it, then the brake holds it downhill (within

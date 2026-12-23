@@ -56,14 +56,26 @@ if not A then
   A = {version = VERSION, t = 0, n = 0, dt = 0, seq = 0, gseq = 0, effective = 0, quiet = 0, hold = 1,
     since = 0, armed = false, braking = false, trips = 0, resets = 0, session = 0, trace = nil}
   local function input_(name, v) input.event(name, v, 2) end -- [src] filter 2 = direct
-  -- In arcade mode a held brake is reverse throttle: rolling backwards needs the parking brake.
-  local function backwards()
+  -- In arcade mode a brake held at rest, or rolling backwards, is reverse throttle.
+  local function reverses()
     local ok, yes = pcall(function()
+      if electrics.values.gearboxMode == "realistic" then return false end
       local x, y, z = obj:getVelocityXYZ()
       local d = obj:getDirectionVector()
-      return x * d.x + y * d.y + z * d.z < -0.5 and electrics.values.gearboxMode ~= "realistic"
+      return x * x + y * y + z * z < 0.25 or x * d.x + y * d.y + z * d.z < -0.5
     end)
     return ok and yes
+  end
+  -- The only way to the brakes: there the parking brake takes the foot brake's place. The tick
+  -- looks again while the foot brake is held, since the car may come to rest under it.
+  local function brakes(brake, park)
+    A.foot, A.park = brake, park
+    A.pb = brake > 0 and reverses()
+    if A.pb then brake, park = 0, 1 end
+    input_("brake", brake) input_("parkingbrake", park)
+  end
+  function A.guard()
+    if (A.foot or 0) > 0 and not A.pb and reverses() then brakes(A.foot, A.park) end
   end
   -- After an emergency nothing asked for earlier may come back: only a new command drives.
   local function forget(brake, park)
@@ -79,11 +91,8 @@ if not A then
     if ok and still then -- parking brake, not brake: a held brake selects reverse in arcade mode
       brake, park = 0, 1
       A.armed, A.braking = false, false
-    elseif backwards() then
-      brake, park = 0, 1
     end
-    input_("steering", 0) input_("throttle", 0) input_("brake", brake) input_("parkingbrake", park)
-    A.pb = false
+    input_("steering", 0) input_("throttle", 0) brakes(brake, park)
     forget(brake, park)
   end
   function A.reset() -- the car was reset or moved: stop
@@ -131,17 +140,9 @@ if not A then
     -- full power until 0.5 m/s under the cap
     local power = hold > 0 and 0 or math.max(0, 2 * -over)
     local throttle, brake = math.min(A.want.throttle or 0, power), math.max(A.want.brake or 0, hold)
-    local recorded = brake
-    if hold > 0 and backwards() then -- the parking brake instead, for as long as this lasts
-      brake, A.pb = 0, true
-      input_("parkingbrake", 1)
-    elseif A.pb then
-      A.pb = false
-      input_("parkingbrake", A.want.parkingbrake or 0)
-    end
     input_("throttle", throttle)
-    input_("brake", brake)
-    A.set(throttle, recorded)
+    brakes(brake, A.want.parkingbrake or 0)
+    A.set(throttle, brake)
   end
   function A.tick(dt)
     A.t, A.n, A.dt = A.t + dt, A.n + 1, obj:getPhysicsDt() -- [src]
@@ -152,7 +153,7 @@ if not A then
     end
     local ok, jumped = pcall(A.jumped) -- uses game functions not yet confirmed
     if ok and jumped then A.reset() end
-    if A.n % 4 == 0 then pcall(A.limit) end
+    if A.n % 4 == 0 then pcall(A.limit) pcall(A.guard) end
     if A.trace and A.n % A.every == 0 and #A.trace < 2000 then A.sample() end
     if A.live then A.sum, A.ticks = (A.sum or 0) + A.live, (A.ticks or 0) + 1 end
   end
@@ -199,7 +200,10 @@ if not A then
     A.set_t, A.set_b = A.want.throttle or 0, A.want.brake or 0
     local c = controller.mainController -- [BeamMP]
     if mode and c and c.setGearboxMode then c.setGearboxMode(mode) end -- [BeamMP]
-    for name, v in pairs(inputs) do input_(name, v) end
+    for name, v in pairs(inputs) do
+      if name == "steering" or name == "throttle" then input_(name, v) end
+    end
+    if inputs.brake or inputs.parkingbrake then brakes(A.want.brake or 0, A.want.parkingbrake or 0) end
     A.limit()
     if gear and c and c.shiftToGearIndex then c.shiftToGearIndex(gear) end -- [UNCONFIRMED]
     if force then -- no graphics steps while paused: consume the inputs now

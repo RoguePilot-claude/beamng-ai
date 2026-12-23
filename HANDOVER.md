@@ -72,7 +72,7 @@ python judge.py ../ --match "twice while" --jobs 1   # one group
 
 Results go to `live/judge/results/`. Many cases depend on timing, so an overloaded machine causes false failures. Only `--jobs 2` has been used for full runs; before using more, check that a few timing cases still give the same result. `connect()` takes `max_speed` in km/h, which the bench detects. Paths under `/home/desktop` in its docs are from the old PC.
 
-This setup has not been tried on a clean cloud machine. In particular, `BEAMNG_AI` pointing at the repo root is untested; the four simulator files the tests used (`env`, `track`, `baseline`, `vehicle`) are the same as on `main`.
+These exact steps have not been tried on a clean cloud machine. From a fresh clone on Rogue's Windows PC, with `BEAMNG_AI` set to the repo root, the drive suite gave 75 passed, 1 skipped and 4 failed. The 4 are `test_calibrate_refuses`, because that PC's Python has no `scipy`.
 
 ## State of the tests
 
@@ -144,6 +144,7 @@ Plain words, short steps, exact Windows commands, what Rogue should see, and wha
 ### Ready for the game
 
 - [ ] Items 1-6 done, suites and bench passed on the final commit
+- [ ] `scipy` installed in the Windows PC's Python environment (`calibrate.py` can't start without it)
 - [ ] Files on the Windows PC, `SHA256SUMS` checked, suites run there. Ctrl+C and Ctrl+Break on Windows are untested
 - [ ] Rogue has run the new read-only probe and its output has been checked
 

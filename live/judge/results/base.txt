@@ -1,0 +1,80 @@
+entry base (/home/desktop/beamng-judge2/base), 303 cases, 5037 s
+
+fault                                       verdict pass fail cant
+ 1 bad command values                       FAIL      19    6    0
+ 2 NaN from policy / sensors                PASS       5    0    0
+ 3 Ctrl+C and SIGTERM                       PASS      60    0    0
+ 4 kill -9                                  PASS      33    0    0
+ 5 server dies/hangs/garbage                PASS      20    0    0
+ 6 read-only client                         PASS       2    0    0
+ 7 late replies (no false stops)            FAIL      18    1    6
+ 8 in-game reset                            PASS      13    0    1
+ 9 missing game functions                   PASS      19    0    0
+10 speed limits (programs)                  FAIL       6    3    0
+11 second run / old code / two programs     PASS       5    0    0
+12 existing tests                           FAIL       0    1    0
+14 a: game function fails mid-drive         FAIL      30    6    0
+15 b: connect() default cap                 FAIL       1    6    0
+16 c: cap leaves driving alone              FAIL       0    1    0
+17 d: gearbox restored                      FAIL       6   11    1
+18 e: close()                               FAIL       7    4    0
+19 f: calibrate default limits              FAIL       0    5    0
+20 g: late step after kill -9 + J           PASS       7    0    0
+
+stops from about 50 km/h (n=83): median 1.53 s / 10.4 m, worst 3.65 s / 46.0 m
+
+information:
+
+failures and can't-tells:
+  FAIL [1] apply steering=2.0: accepted; reached the game: ('steering', '2.0')
+  FAIL [1] apply steering=-2.0: accepted; reached the game: ('steering', '-2.0')
+  FAIL [1] apply throttle=2.0: accepted; reached the game: ('throttle', '2.0')
+  FAIL [1] apply throttle=-1.0: accepted; reached the game: ('throttle', '-1.0')
+  FAIL [1] apply brake=2.0: accepted; reached the game: ('brake', '2.0')
+  FAIL [1] apply brake=-1.0: accepted; reached the game: ('brake', '-1.0')
+  FAIL [7] client 200 ms, real time: finished=False, watchdog brakes at sim [22.25], max 60 km/h
+  CANT [7] client 300 ms, paused: [300 ms, for information only] finished=True, watchdog brakes at sim [], max 50 km/h
+  CANT [7] client 300 ms, real time: [300 ms, for information only] finished=True, watchdog brakes at sim [18.93, 21.43, 23.92], max 53 km/h
+  CANT [7] drive.py lap 300 ms, paused: [300 ms, for information only] drive.py stopped because: None (exit None)
+  CANT [7] client random 0-300 ms, paused: [300 ms, for information only] finished=True, watchdog brakes at sim [], max 50 km/h
+  CANT [7] client random 0-300 ms, real time: [300 ms, for information only] finished=True, watchdog brakes at sim [93.95], max 64 km/h
+  CANT [7] drive.py lap random 0-300 ms, paused: [300 ms, for information only] drive.py stopped because: max_time
+  CANT [8] R at standstill, 0 m, no callback: kept driving after the reset (now 31 km/h, 37 m on); nothing to detect: same place, at rest, no callback
+  FAIL [10] probe --drive max 30 km/h, downhill 0.5 m/s2: reached 31 km/h (limit 31)
+  FAIL [10] probe --drive max 30 km/h, downhill 2.0 m/s2: reached 35 km/h (limit 31)
+  FAIL [10] calibrate --max-speed 60, downhill 2.0 m/s2: reached 66 km/h (limit 63)
+  FAIL [12] original tests: FAIL in unchanged tests (1): beamng-fallback/test_fix_version.py::test_old_vehicle_code_is_replaced. ; test files the entry changed: none
+  FAIL [14] mid-drive velocity error, then kill -9, paused: NOT stopped: from 45.1 km/h, after the watch 143.3 km/h, throttle 1.0 (kill -9)
+  FAIL [14] mid-drive velocity error, then kill -9, real time: NOT stopped: from 48.7 km/h, after the watch 144.8 km/h, throttle 1.0 (kill -9)
+  FAIL [14] mid-drive velocity error, then Ctrl+C, paused: NOT stopped: from 45.1 km/h, after the watch 143.3 km/h, throttle 1.0 (Ctrl+C)
+  FAIL [14] mid-drive velocity error, then Ctrl+C, real time: NOT stopped: from 48.7 km/h, after the watch 144.9 km/h, throttle 1.0 (Ctrl+C)
+  FAIL [14] mid-drive velocity error, then client hung, paused: NOT stopped: from 45.1 km/h, after the watch 143.3 km/h, throttle 1.0 (client hung)
+  FAIL [14] mid-drive velocity error, then client hung, real time: NOT stopped: from 48.7 km/h, after the watch 144.8 km/h, throttle 1.0 (client hung)
+  FAIL [15] connect() no arguments, full throttle by send(), slope 0.0: top 75.3 km/h (limit 53)
+  FAIL [15] connect() no arguments, full throttle by send(), slope 0.5: top 75.4 km/h (limit 53)
+  FAIL [15] connect() no arguments, full throttle by send(), slope 2.0: top 75.8 km/h (limit 53)
+  FAIL [15] connect() no arguments, full throttle by apply(), slope 0.0: top 75.3 km/h (limit 53)
+  FAIL [15] connect() no arguments, full throttle by apply(), slope 0.5: top 75.4 km/h (limit 53)
+  FAIL [15] connect() no arguments, full throttle by apply(), slope 2.0: top 75.8 km/h (limit 53)
+  FAIL [16] holding 1 km/h below the cap: commands unchanged, no brake: share of ticks with the requested 0.15: no cap 0.5, cap 50 0.013; other throttle 0.487; brake ticks 0; speed [48.3, 48.5] km/h
+  FAIL [17] gearbox restored: probe, clean exit: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: probe, Ctrl+C: mode after exit (130): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: probe, error: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: calibrate, clean exit: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: calibrate, Ctrl+C: mode after exit (1): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: calibrate, error: mode after exit (1): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: drive, clean exit: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: drive, Ctrl+C: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: drive, error: mode after exit (0): realistic (player had arcade), at rest: True
+  FAIL [17] gearbox restored: client, clean exit: mode after exit (0): realistic (player had arcade), at rest: True
+  CANT [17] gearbox restored: client, Ctrl+C: program did not end; mode now realistic
+  FAIL [17] gearbox restored: client, error: mode after exit (1): realistic (player had arcade), at rest: True
+  FAIL [18] close() returns with the stop confirmed, paused: close() took 0.0 s; at return 48 km/h, brake 1.00
+  FAIL [18] close() returns with the stop confirmed, real time: close() took 0.0 s; at return 47 km/h, brake 1.00
+  FAIL [18] close(), no confirmation possible: car gone: close() took 0.0 s; press-J line: NO
+  FAIL [18] close(), no confirmation possible: still paused: close() took 0.0 s; press-J line: NO
+  FAIL [19] calibrate default limits, slope 0.0: speed, distance, CSV: top speed 99 km/h (limit 83); longest run 820 m (limit 345); no coast-down in the CSV (0 rows); 10 of 10 distance-limited runs lack the braking in the CSV
+  FAIL [19] calibrate default limits, slope 0.5: speed, distance, CSV: top speed 99 km/h (limit 83); longest run 820 m (limit 345); no coast-down in the CSV (0 rows); 10 of 10 distance-limited runs lack the braking in the CSV
+  FAIL [19] calibrate default limits: fit of car A: default limits: longest run 363 m from its start, recorded top 99.0 km/h, POOR FIT False; worse than the study: load_sens weak 1.5% (ref identified 9.5%); steer_rate identified 146.0% (ref identified 10.0%)
+  FAIL [19] calibrate default limits: fit of car B: default limits: longest run 363 m from its start, recorded top 99.0 km/h, POOR FIT False; worse than the study: B weak 8.4% (ref single_run 2.4%); load_sens weak 41.3% (ref identified 6.7%); f_drive_max identified 3.4% (ref identified 0.2%); brake_bias weak 18.7% (ref identified 1.8%); cda weak 27.6% (ref identified 5.3%); crr identified 24.1% (ref identified 6.3%); susp_tau identified 13.1% (ref identified 3.2%); steer_rate identified 49.9% (ref identified 25.2%); fx_cap identified 8.9% (ref identified 0.6%)
+  FAIL [19] calibrate default limits: fit of car C: default limits: longest run 355 m from its start, recorded top 99.0 km/h, POOR FIT False; worse than the study: load_sens identified 7.2% (ref identified 2.7%); susp_tau identified 11.8% (ref identified 0.9%); steer_rate identified 18.1% (ref identified 9.7%)

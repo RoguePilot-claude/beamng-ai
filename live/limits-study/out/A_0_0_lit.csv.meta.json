@@ -1,0 +1,26 @@
+{
+  "model": "fake",
+  "config": "fake.pc",
+  "steer_sign": -1,
+  "max_wheel_angle": 0.6,
+  "delta_source": "measured",
+  "deterministic": true,
+  "arcade_fallback": false,
+  "cg_offset_forward_left_up": [
+    0.2,
+    0.0,
+    0.3
+  ],
+  "assists": {
+    "abs": 1,
+    "esc": 0,
+    "tcs": 0
+  },
+  "mass": 1580.0,
+  "mass_properties": {
+    "total_mass": 1580.0
+  },
+  "wheelbase": 2.75,
+  "track": 1.6,
+  "lf": 1.3
+}

@@ -1,0 +1,636 @@
+{
+ "SYNTHETIC": "example output from a fake car, never train on it",
+ "parameters": {
+  "mass": {
+   "value": 1500.0,
+   "status": "given",
+   "base": 1450.0,
+   "suggested_frac": 0.05
+  },
+  "yaw_k2": {
+   "value": 1.5,
+   "status": "not_identified",
+   "rel_std": 0.8965,
+   "base": 1.5,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.1,
+   "range": [
+    1.35,
+    1.6500000000000001
+   ],
+   "params_entry": [
+    1.5,
+    0.1
+   ]
+  },
+  "lf": {
+   "value": 1.2,
+   "status": "given",
+   "base": 1.2,
+   "suggested_frac": 0.05
+  },
+  "lr": {
+   "value": 1.5999999999999999,
+   "status": "given",
+   "base": 1.5,
+   "suggested_frac": 0.05
+  },
+  "track": {
+   "value": 1.6,
+   "status": "given",
+   "base": 1.55,
+   "suggested_frac": 0.05
+  },
+  "cg_h": {
+   "value": 0.55,
+   "status": "not_identified",
+   "rel_std": 0.4547,
+   "base": 0.55,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.2,
+   "range": [
+    0.44000000000000006,
+    0.66
+   ],
+   "params_entry": [
+    0.55,
+    0.2
+   ],
+   "trades_off_with": {
+    "mu": -0.73
+   }
+  },
+  "mu": {
+   "value": 1.0,
+   "status": "not_identified",
+   "rel_std": 0.3994,
+   "base": 1.0,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.15,
+   "range": [
+    0.85,
+    1.15
+   ],
+   "params_entry": [
+    1.0,
+    0.15
+   ],
+   "trades_off_with": {
+    "cg_h": -0.73
+   }
+  },
+  "B": {
+   "value": 10.000000000000002,
+   "status": "not_identified",
+   "rel_std": 0.8613,
+   "base": 10.0,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.15,
+   "range": [
+    8.500000000000002,
+    11.500000000000002
+   ],
+   "params_entry": [
+    10.000000000000002,
+    0.15
+   ],
+   "trades_off_with": {
+    "C": -0.95
+   }
+  },
+  "C": {
+   "value": 1.9,
+   "status": "not_identified",
+   "rel_std": 0.5246,
+   "base": 1.9,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.05,
+   "range": [
+    1.805,
+    1.9949999999999999
+   ],
+   "params_entry": [
+    1.9,
+    0.05
+   ],
+   "trades_off_with": {
+    "B": -0.95
+   }
+  },
+  "load_sens": {
+   "value": 0.12000000000000001,
+   "status": "not_identified",
+   "rel_std": 1.0415,
+   "base": 0.12,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.4,
+   "range": [
+    0.07200000000000001,
+    0.168
+   ],
+   "params_entry": [
+    0.12000000000000001,
+    0.4
+   ]
+  },
+  "power": {
+   "value": 139999.9999999999,
+   "status": "not_identified",
+   "rel_std": 0.9035,
+   "base": 140000.0,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.3,
+   "range": [
+    97999.99999999993,
+    181999.99999999988
+   ],
+   "params_entry": [
+    139999.9999999999,
+    0.3
+   ],
+   "trades_off_with": {
+    "cda": 0.82
+   }
+  },
+  "f_drive_max": {
+   "value": 5706.590185381023,
+   "status": "weak",
+   "rel_std": 0.0472,
+   "base": 7500.0,
+   "suggested_frac": 0.2,
+   "range": [
+    4565.272148304818,
+    6847.908222457228
+   ],
+   "params_entry": [
+    5706.590185381023,
+    0.2
+   ]
+  },
+  "brake_g": {
+   "value": 1.0035969090501666,
+   "status": "weak",
+   "rel_std": 0.0634,
+   "base": 1.1,
+   "suggested_frac": 0.15,
+   "range": [
+    0.8530573726926416,
+    1.1541364454076914
+   ],
+   "params_entry": [
+    1.0035969090501666,
+    0.15
+   ]
+  },
+  "brake_bias": {
+   "value": 0.65,
+   "status": "not_identified",
+   "rel_std": 0.2402,
+   "base": 0.65,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.08,
+   "range": [
+    0.5980000000000001,
+    0.7020000000000001
+   ],
+   "params_entry": [
+    0.65,
+    0.08
+   ]
+  },
+  "cda": {
+   "value": 0.75,
+   "status": "not_identified",
+   "rel_std": 0.6678,
+   "base": 0.75,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.2,
+   "range": [
+    0.6000000000000001,
+    0.8999999999999999
+   ],
+   "params_entry": [
+    0.75,
+    0.2
+   ],
+   "trades_off_with": {
+    "power": 0.82
+   }
+  },
+  "crr": {
+   "value": 0.014999999999999998,
+   "status": "not_identified",
+   "rel_std": 1.9112,
+   "base": 0.015,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.3,
+   "range": [
+    0.010499999999999997,
+    0.019499999999999997
+   ],
+   "params_entry": [
+    0.014999999999999998,
+    0.3
+   ]
+  },
+  "roll_split": {
+   "value": 0.55,
+   "status": "not_identified",
+   "rel_std": 1.1651,
+   "base": 0.55,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.15,
+   "range": [
+    0.4675,
+    0.6325
+   ],
+   "params_entry": [
+    0.55,
+    0.15
+   ]
+  },
+  "susp_tau": {
+   "value": 0.12000000000000001,
+   "status": "not_identified",
+   "rel_std": 1.6056,
+   "base": 0.12,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.4,
+   "range": [
+    0.07200000000000001,
+    0.168
+   ],
+   "params_entry": [
+    0.12000000000000001,
+    0.4
+   ]
+  },
+  "steer_max": {
+   "value": 0.5992458192342286,
+   "status": "weak",
+   "rel_std": 0.0033,
+   "base": 0.55,
+   "suggested_frac": 0.1,
+   "range": [
+    0.5393212373108057,
+    0.6591704011576515
+   ],
+   "params_entry": [
+    0.5992458192342286,
+    0.1
+   ]
+  },
+  "steer_rate": {
+   "value": 1.6,
+   "status": "not_identified",
+   "rel_std": 1.774,
+   "base": 1.6,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.25,
+   "range": [
+    1.2000000000000002,
+    2.0
+   ],
+   "params_entry": [
+    1.6,
+    0.25
+   ]
+  },
+  "E": {
+   "value": 0.95,
+   "status": "not_identified",
+   "rel_std": 0.2689,
+   "base": 0.95,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.04,
+   "range": [
+    0.9119999999999999,
+    0.988
+   ],
+   "params_entry": [
+    0.95,
+    0.040000000000000036
+   ]
+  },
+  "fx_cap": {
+   "value": 0.92,
+   "status": "not_identified",
+   "rel_std": 0.1564,
+   "base": 0.92,
+   "warning": "not a measurement: held at the model base",
+   "suggested_frac": 0.05,
+   "range": [
+    0.874,
+    0.9660000000000001
+   ],
+   "params_entry": [
+    0.92,
+    0.050000000000000044
+   ]
+  },
+  "drive_front": {
+   "value": 0.0,
+   "status": "fixed",
+   "base": 0.0,
+   "suggested_frac": 0.0
+  }
+ },
+ "values": {
+  "mass": 1500.0,
+  "yaw_k2": 1.5,
+  "lf": 1.2,
+  "lr": 1.5999999999999999,
+  "track": 1.6,
+  "cg_h": 0.55,
+  "mu": 1.0,
+  "B": 10.000000000000002,
+  "C": 1.9,
+  "load_sens": 0.12000000000000001,
+  "power": 139999.9999999999,
+  "f_drive_max": 5706.590185381023,
+  "brake_g": 1.0035969090501666,
+  "brake_bias": 0.65,
+  "cda": 0.75,
+  "crr": 0.014999999999999998,
+  "roll_split": 0.55,
+  "susp_tau": 0.12000000000000001,
+  "steer_max": 0.5992458192342286,
+  "steer_rate": 1.6,
+  "E": 0.95,
+  "fx_cap": 0.92,
+  "drive_front": 0.0
+ },
+ "PARAMS_suggested": {
+  "mass": [
+   1500.0,
+   0.05
+  ],
+  "yaw_k2": [
+   1.5,
+   0.1
+  ],
+  "lf": [
+   1.2,
+   0.05
+  ],
+  "lr": [
+   1.5999999999999999,
+   0.05
+  ],
+  "track": [
+   1.6,
+   0.05
+  ],
+  "cg_h": [
+   0.55,
+   0.2
+  ],
+  "mu": [
+   1.0,
+   0.15
+  ],
+  "B": [
+   10.000000000000002,
+   0.15
+  ],
+  "C": [
+   1.9,
+   0.05
+  ],
+  "load_sens": [
+   0.12000000000000001,
+   0.4
+  ],
+  "power": [
+   139999.9999999999,
+   0.3
+  ],
+  "f_drive_max": [
+   5706.590185381023,
+   0.2
+  ],
+  "brake_g": [
+   1.0035969090501666,
+   0.15
+  ],
+  "brake_bias": [
+   0.65,
+   0.08
+  ],
+  "cda": [
+   0.75,
+   0.2
+  ],
+  "crr": [
+   0.014999999999999998,
+   0.3
+  ],
+  "roll_split": [
+   0.55,
+   0.15
+  ],
+  "susp_tau": [
+   0.12000000000000001,
+   0.4
+  ],
+  "steer_max": [
+   0.5992458192342286,
+   0.1
+  ],
+  "steer_rate": [
+   1.6,
+   0.25
+  ],
+  "E": [
+   0.95,
+   0.040000000000000036
+  ],
+  "fx_cap": [
+   0.92,
+   0.050000000000000044
+  ],
+  "drive_front": [
+   0.0,
+   0.0
+  ]
+ },
+ "notes": [
+  "POOR FIT: the model cannot reproduce this log (vx off by 1.74 RMS, vy off by 0.52 RMS, r off by 0.65 RMS). Do not use these values; nothing is called identified. Check signs, units, delay, drivetrain and assists first.",
+  "r in the log is a backward difference of psi (half a sample late): replaced by the centred one",
+  "this log cannot tell the delay of: steer, brake; 50 ms (best common delay) is assumed",
+  "held-out runs cannot tell command delays of [0, 1] samples apart",
+  "commands act late: steer 50 ms, brake 50 ms, throttle 30 ms. Add this delay to training",
+  "used 160 of 475 training windows (--max-windows)"
+ ],
+ "error": {
+  "window_s": 1.5,
+  "note": "RMS over open-loop windows; vy, r only above 5 m/s",
+  "train": {
+   "all": {
+    "fitted": {
+     "vx": 12.019357248948056,
+     "vy": 7.665511382411202,
+     "r": 0.4107613340281856,
+     "delta": 0.004034540264993441
+    },
+    "base_model": {
+     "vx": 12.024157152168323,
+     "vy": 7.689843110632274,
+     "r": 0.3668100237201328,
+     "delta": 0.011712706775122457
+    },
+    "no_change": {
+     "vx": 1.7288072720860808,
+     "vy": 0.018805329328284732,
+     "r": 0.09458764230338812,
+     "delta": 0.016973629005980224
+    }
+   },
+   "accel": {
+    "fitted": {
+     "vx": 0.5797559630424932,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    },
+    "base_model": {
+     "vx": 0.6120863722004772,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    },
+    "no_change": {
+     "vx": 1.344018592263359,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    }
+   },
+   "brake": {
+    "fitted": {
+     "vx": 0.3719440178236285,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    },
+    "base_model": {
+     "vx": 0.5558387434013776,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    },
+    "no_change": {
+     "vx": 3.916141301860335,
+     "vy": 0.0,
+     "r": 0.0,
+     "delta": 0.0
+    }
+   },
+   "circle": {
+    "fitted": {
+     "vx": 21.931192975611935,
+     "vy": 14.019884076051472,
+     "r": 0.7469420391949976,
+     "delta": 0.0033466507484967967
+    },
+    "base_model": {
+     "vx": 21.936542217611283,
+     "vy": 14.064392580671345,
+     "r": 0.6655130558402322,
+     "delta": 0.020052881477621964
+    },
+    "no_change": {
+     "vx": 0.5781214109488205,
+     "vy": 0.00699810649132235,
+     "r": 0.03498409596668504,
+     "delta": 0.015341021438467212
+    }
+   },
+   "step_steer": {
+    "fitted": {
+     "vx": 0.43631697016644155,
+     "vy": 0.612555005596954,
+     "r": 0.08699313428073613,
+     "delta": 0.006561883312009619
+    },
+    "base_model": {
+     "vx": 0.4949723613541781,
+     "vy": 0.6143424223560381,
+     "r": 0.08970422636993527,
+     "delta": 0.007427894123579779
+    },
+    "no_change": {
+     "vx": 1.646182666818367,
+     "vy": 0.03374580225414611,
+     "r": 0.16978029254001517,
+     "delta": 0.026925824035672525
+    }
+   }
+  },
+  "holdout": {}
+ },
+ "command_delay": {
+  "status": "ambiguous",
+  "heldout_cost_by_samples": {
+   "0": 411389.2,
+   "1": 396926.4,
+   "2": 429524.9,
+   "3": 515457.6,
+   "4": 460163.2
+  },
+  "best_samples": 1,
+  "samples_not_told_apart": [
+   0,
+   1
+  ],
+  "by_channel": {
+   "steer": {
+    "seconds": 0.0,
+    "sd": 0.1001,
+    "informative_windows": 3.4,
+    "status": "cannot_tell",
+    "trades_off_with": {
+     "steer_rate": 0.91,
+     "yaw_k2": -0.87
+    }
+   },
+   "brake": {
+    "seconds": 0.0,
+    "sd": 0.0941,
+    "informative_windows": 2.0,
+    "status": "cannot_tell",
+    "trades_off_with": {
+     "brake_bias": -0.71
+    }
+   },
+   "throttle": {
+    "seconds": 0.03,
+    "sd": 0.0244,
+    "informative_windows": 4.9,
+    "status": "rough"
+   }
+  },
+  "seconds": 13.4,
+  "used_s": {
+   "steer": 0.05,
+   "brake": 0.05,
+   "throttle": 0.03
+  }
+ },
+ "seconds": 67.4,
+ "inputs": {
+  "csv": [
+   "synthetic_poor.csv"
+  ],
+  "fixed": {
+   "mass": 1500.0,
+   "track": 1.6,
+   "lf": 1.2,
+   "lr": 1.5999999999999999
+  },
+  "wheelbase": 2.8,
+  "cmd_delay": null,
+  "vehicle": "vehicle_proposed.py",
+  "log_dt": 0.05
+ }
+}

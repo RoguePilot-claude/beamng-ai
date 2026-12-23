@@ -1,0 +1,698 @@
+"""Backend for Steam BeamNG.drive 0.41 through the game's own MCP server.
+
+NEVER RUN AGAINST THE GAME. Tested only against fake_mcp_server.py. Needs
+../beamng-bridge (bridge_core.py, conventions.py) and numpy; HTTP is standard library.
+
+    python mcp_backend.py probe|calibrate|roads|export ...
+    b = mcp_backend.connect()      # map loaded and car spawned by you
+    s = b.read_state(); b.send(steer, pedal); b.step(0.05)
+
+Only the MCP tool `run_lua` is used. No file tools, loopback only. Everything the
+Lua below creates lives in memory and is gone when the game or vehicle reloads.
+Lua tags: [src] confirmed by Win Primary in the 0.41 source; [BeamMP] used by the
+published BeamMP mod; [UNCONFIRMED] checked only by running the game.
+"""
+
+import argparse
+import hashlib
+import http.client
+import json
+import math
+import os
+import secrets
+import signal
+import sys
+import threading
+import time
+import warnings
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "beamng-bridge"))
+
+import bridge_core  # noqa: E402
+import conventions as cv  # noqa: E402
+from mcp_client import HOST, PORT, McpClient, McpError, find_server  # noqa: E402,F401
+
+# Simulated s beyond the expected gap before the car brakes itself.
+STEP_MARGIN = 0.1  # paused stepping: sim time is predictable, so very little is needed
+WATCHDOG = 0.5  # real time, default of --watchdog
+
+# ---- vehicle VM --------------------------------------------------------------
+# Prefixed to every vehicle command, so it survives a vehicle reload. Idempotent.
+VE_INSTALL = r"""
+local A = rawget(_G, "aiBridgeV")
+if A and A.version ~= VERSION then -- older code still loaded: disarm it, then replace it
+  A.armed = false -- its hooks stay chained underneath, doing nothing
+  A = nil
+end
+if not A then
+  A = {version = VERSION, t = 0, n = 0, dt = 0, seq = 0, gseq = 0, effective = 0, quiet = 0, hold = 1,
+    since = 0, armed = false, braking = false, trips = 0, resets = 0, session = 0, trace = nil}
+  local function input_(name, v) input.event(name, v, 2) end -- [src] filter 2 = direct
+  local function brakeStep()
+    local x, y, z = obj:getVelocityXYZ() -- [BeamMP]
+    input_("steering", 0) input_("throttle", 0)
+    if x * x + y * y + z * z > 0.25 then
+      input_("brake", 1) input_("parkingbrake", 0)
+    else -- parking brake, not brake: a held brake selects reverse in arcade mode
+      input_("brake", 0) input_("parkingbrake", 1)
+      A.armed, A.braking = false, false
+    end
+  end
+  function A.reset() -- the car was reset or moved: stop
+    A.resets = A.resets + 1
+    if A.armed then A.braking = true end
+  end
+  -- Needs no callback: nothing drives 0.25 m beyond its speed, or changes it by 5 m/s, in one tick.
+  function A.jumped() -- [UNCONFIRMED] obj:getPosition, and what the game's reset does to it
+    local p = obj:getPosition()
+    local x, y, z = obj:getVelocityXYZ()
+    local l = A.last
+    A.last = {px = p.x, py = p.y, pz = p.z, x = x, y = y, z = z}
+    if not l then return false end
+    local moved = math.sqrt((p.x - l.px)^2 + (p.y - l.py)^2 + (p.z - l.pz)^2)
+    local speed = math.sqrt(l.x^2 + l.y^2 + l.z^2)
+    local dv = math.sqrt((x - l.x)^2 + (y - l.y)^2 + (z - l.z)^2)
+    return moved > speed * obj:getPhysicsDt() + 0.25 or dv > 5
+  end
+  -- Speed cap and distance limit, enforced here so they hold however late the program is.
+  function A.limit()
+    if not A.armed or A.braking then return end
+    if A.range and A.range > 0 and A.origin then
+      local d = obj:getPosition() - A.origin
+      if d.x * d.x + d.y * d.y >= A.range * A.range then A.far = true end -- until a teleport
+    end
+    if A.far then brakeStep() A.armed = true return end
+    if not A.cap or A.cap <= 0 then return end
+    local x, y, z = obj:getVelocityXYZ()
+    local v = math.sqrt(x * x + y * y + z * z)
+    input_("throttle", math.min(A.want.throttle or 0, math.max(0, 0.3 * (A.cap - v))))
+    local brake = A.want.brake or 0
+    if v > A.cap + 0.3 then brake = math.max(brake, math.min(1, 0.3 * (v - A.cap))) end
+    input_("brake", brake)
+  end
+  function A.tick(dt)
+    A.t, A.n, A.dt = A.t + dt, A.n + 1, obj:getPhysicsDt() -- [src]
+    if A.trace and A.n % A.every == 0 and #A.trace < 2000 then A.trace[#A.trace + 1] = A.look() end
+    if A.armed then -- the watchdog comes first: nothing below may be able to disable it
+      A.quiet, A.since = A.quiet + dt, A.since + dt
+      if A.quiet > A.hold and not A.braking then A.braking, A.trips = true, A.trips + 1 end
+      if A.braking and A.n % 20 == 0 then brakeStep() end
+    end
+    local ok, jumped = pcall(A.jumped) -- uses game functions not yet confirmed
+    if ok and jumped then A.reset() end
+    if A.n % 20 == 0 then pcall(A.limit) end
+  end
+  -- input.event is consumed on the graphics step [src, inferred], so note the first one after a command
+  function A.graphics()
+    if A.gseq < A.seq then A.gseq, A.effective = A.seq, A.n end
+  end
+  function A.look() -- one delay-measurement sample
+    local s = {n = A.n, steering_input = electrics.values.steering_input}
+    local d, u = obj:getDirectionVector(), obj:getDirectionVectorUp() -- [BeamMP]
+    local x, y, z = obj:getVelocityXYZ()
+    s.dir, s.up, s.speed = {d.x, d.y, d.z}, {u.x, u.y, u.z}, x * d.x + y * d.y + z * d.z
+    for _, w in pairs(wheels.wheels) do
+      if w.name == "FL" or w.name == "FR" then
+        local a = obj:getNodePosition(w.node2) - obj:getNodePosition(w.node1)
+        s[w.name] = {a.x, a.y, a.z}
+      end
+    end
+    return s
+  end
+  function A.traceOn(every)
+    A.every, A.trace = every, {}
+    A.trace[1] = A.look()
+  end
+  function A.cmd(session, seq, hold, inputs, gear, mode, force, moved, cap, range_)
+    local fresh = session ~= A.session -- a new client
+    if fresh then A.session, A.seq, A.gseq, A.last = session, 0, 0, nil end
+    if seq <= A.seq then return end -- a resent request must not apply twice
+    A.seq, A.quiet, A.hold, A.since = seq, 0, hold, 0
+    if moved then A.last = nil end -- this program teleported the car: not a reset
+    if moved or fresh or not A.origin then A.origin, A.far = obj:getPosition(), false end
+    A.cap, A.range = cap, range_
+    A.want = A.want or {}
+    if fresh then A.want = {} end
+    for name, v in pairs(inputs) do A.want[name] = v end
+    A.armed, A.braking = true, false
+    local c = controller.mainController -- [BeamMP]
+    if mode and c and c.setGearboxMode then c.setGearboxMode(mode) end -- [BeamMP]
+    for name, v in pairs(inputs) do input_(name, v) end
+    A.limit()
+    if gear and c and c.shiftToGearIndex then c.shiftToGearIndex(gear) end -- [UNCONFIRMED]
+    if force then -- no graphics steps while paused: consume the inputs now
+      input.updateGFX(obj:getPhysicsDt()) -- [UNCONFIRMED] that calling this by hand works
+      A.graphics()
+    end
+  end
+  function A.failsafe()
+    if A.armed then A.braking = true brakeStep() end
+  end
+  function A.send(id, extra, beat)
+    -- Only shortly after a command, and once braking only a command ends it.
+    if beat == A.session and not A.braking and A.since < 1.0 then A.quiet = 0 end
+    local e = electrics.values
+    local r = {session = A.session, t = A.t, n = A.n, dt = obj:getPhysicsDt(), seq = A.seq, gseq = A.gseq,
+      effective = A.effective, resets = A.resets,
+      gear = e.gear, steering_input = e.steering_input, -- gear [BeamMP]
+      abs = e.abs, esc = e.esc, tcs = e.tcs} -- [UNCONFIRMED]
+    local p = obj:getPosition()
+    r.p, r.v = {p.x, p.y, p.z}, {obj:getVelocityXYZ()} -- same instant as t, unlike the GE pose
+    if extra then r.extra = extra() end
+    obj:queueGameEngineLua(string.format( -- [src]
+      "local G = rawget(_G, 'aiBridgeG') if G then G.put(%d, %q) end", id, jsonEncode(r)))
+  end
+  rawset(_G, "aiBridgeV", A)
+end
+-- [UNCONFIRMED] that the vehicle VM has this global and that R calls it; wrapped only if present.
+-- A.jumped() does not depend on it.
+local onReset = rawget(_G, "onVehicleReset")
+if type(onReset) == "function" and onReset ~= A.rhook then
+  A.rhook = function(...)
+    onReset(...)
+    A.reset()
+  end
+  rawset(_G, "onVehicleReset", A.rhook)
+end
+enablePhysicsStepHook() -- [src] each time: init and reset may switch the step off again
+if rawget(_G, "onGraphicsStep") ~= A.ghook then
+  local original = rawget(_G, "onGraphicsStep") -- [src] global
+  A.ghook = function(dt, ...)
+    if original then original(dt, ...) end
+    A.graphics()
+  end
+  rawset(_G, "onGraphicsStep", A.ghook)
+end
+if rawget(_G, "onPhysicsStep") ~= A.hook then -- [UNCONFIRMED] that rebinding this works
+  local original = rawget(_G, "onPhysicsStep")
+  A.hook = function(dt, ...)
+    if original then original(dt, ...) end
+    A.tick(dt)
+  end
+  rawset(_G, "onPhysicsStep", A.hook)
+end
+"""
+
+VE_VERSION = hashlib.sha1(VE_INSTALL.encode()).hexdigest()[:12]  # changes with the code
+
+VE_WHEELS = r"""function()
+  local out = {}
+  local function v(a) return {a.x, a.y, a.z} end
+  for _, w in pairs(wheels.wheels) do -- [BeamMP]; node1, node2, name [UNCONFIRMED]
+    local a, b = obj:getNodePosition(w.node1), obj:getNodePosition(w.node2) -- [BeamMP]
+    out[w.name] = {axle = v(b - a), mid = v((a + b) * 0.5)}
+  end
+  return out
+end"""
+
+VE_MASS = r"""function()
+  local m, x, y, z = 0, 0, 0, 0
+  for _, n in pairs(v.data.nodes) do -- [BeamMP] the whole calculation is theirs
+    local k, p = obj:getNodeMass(n.cid), obj:getNodePosition(n.cid)
+    m, x, y, z = m + k, x + k * p.x, y + k * p.y, z + k * p.z
+  end
+  return {cg_rel = {x / m, y / m, z / m}, mass = m} -- relative to the vehicle, world axes
+end"""
+
+# ---- game-engine VM ------------------------------------------------------------
+GE_INSTALL = r"""
+local G = rawget(_G, "aiBridgeG")
+if not G then
+  G = {box = {}}
+  function G.put(id, s) G.box[id] = s end
+  rawset(_G, "aiBridgeG", G)
+end
+G.box, G.stepped = {}, 0 -- sequence numbers restart with each client
+"""
+
+
+def lua_num(x):
+    x = float(x)
+    if not math.isfinite(x):
+        raise ValueError("non-finite number for the game")
+    return repr(x)
+
+
+def response(ticks, signal, least):
+    """(tick where a step response starts, tick where it is 90 % done).
+
+    signal[0] must be from before the step. The start is a line through the 20-60 %
+    part, extended back to the starting level. None if the signal hardly changed."""
+    if len(signal) < 5:
+        return None
+    start, end = signal[0], sum(signal[-5:]) / 5
+    if abs(end - start) < least:
+        return None
+    frac = [(v - start) / (end - start) for v in signal]
+    done = next((ticks[i] for i, f in enumerate(frac) if f >= 0.9), None)
+    top = next((i for i, f in enumerate(frac) if f >= 0.6), None)
+    if done is None or top is None:
+        return None
+    band = [i for i in range(top + 1) if 0.2 <= frac[i] <= 0.6]
+    if len(band) >= 2 and frac[band[-1]] > frac[band[0]]:
+        a, b = band[0], band[-1]
+        return ticks[a] - frac[a] * (ticks[b] - ticks[a]) / (frac[b] - frac[a]), done
+    first = next(i for i, f in enumerate(frac) if f >= 0.2)
+    return ticks[max(first - 1, 0)], done  # a jump between two samples
+
+
+def summary(values):
+    if not values:
+        return {"median": None, "min": None, "max": None, "n": 0}
+    v = sorted(values)
+    return {"median": round(v[len(v) // 2], 4), "min": round(v[0], 4),
+            "max": round(v[-1], 4), "n": len(v)}
+
+
+class McpBridge(bridge_core.BaseBridge):
+    def __init__(self, client, info=None, watchdog=WATCHDOG):
+        super().__init__()
+        if not 0.1 <= watchdog <= 2.0:  # also rejects NaN
+            raise ValueError(f"watchdog {watchdog} s: use 0.1 to 2.0")
+        self.watchdog = watchdog
+        self.mcp, self.info = client, info or {}
+        self.vid = None
+        self.start = None
+        self.stepping = False
+        self.tick = None  # s per physics tick, measured
+        self.gfx_when_paused = None  # measured by start_stepping
+        self.input_delay_ticks = None  # measured: 0 means consumed before the step
+        self.session = secrets.randbelow(2**30) + 1
+        self.hook_proven = False  # has the watchdog's clock been seen to advance?
+        self.delays = None  # measure_delays() result
+        self.delays_in_metadata = False
+        self._expect_reload = False
+        self.flush_steps = 0  # 1-tick steps needed to make paused vehicle Lua run
+        self._seq = self._rid = 0
+        self._pending = {}
+        self._gear = self._mode = None
+        self._report = None  # newest vehicle report
+        self._sample = None
+        self._t_offset = self._t_last = 0.0
+        self._sample_before = None  # (time, position, speed)
+        self.reset_seen = False  # latched: no more throttle from this bridge
+        self._resets = None  # the vehicle's reset count
+
+    def describe(self):
+        v = self.info.get("serverInfo", {})
+        return f"{v.get('name')} {v.get('version')} on port {self.mcp.port}"
+
+    # ---- plumbing --------------------------------------------------------------
+    def _ge(self, body):
+        if self.vid is None:
+            raise McpError("call spawn_car() first")
+        return self.mcp.run_lua(
+            f"local veh = getObjectByID({int(self.vid)})\n"  # [src]
+            "if not veh then error('the car is gone') end\n" + body)
+
+    def _to_vehicle(self, call):
+        return (f'veh:queueLuaCommand([==[local VERSION = "{VE_VERSION}"\n'
+                f"{VE_INSTALL}\n{call}]==])\n")  # [src]
+
+    def _command(self, expected_gap, moved=False):
+        """Lua queuing the pending inputs; every command also feeds the watchdog."""
+        if self._pending.get("throttle", 0) > 0 and not self.hook_proven:
+            self._pending = {}
+            raise McpError("refusing throttle: the watchdog is not proven to run "
+                           "(call bridge_core.prepare first)")
+        if self._pending.get("throttle", 0) > 0 and self.reset_seen:
+            self._pending = {}
+            raise McpError("refusing throttle: the car was reset. Start again.")
+        self._seq += 1
+        inputs = ",".join(f"{k}={lua_num(v)}" for k, v in self._pending.items())
+        gear = "nil" if self._gear is None else str(int(self._gear))
+        mode = "nil" if self._mode is None else f'"{self._mode}"'
+        self._pending, self._gear, self._mode = {}, None, None
+        return self._to_vehicle(
+            f"aiBridgeV.cmd({self.session},{self._seq},{lua_num(expected_gap + (STEP_MARGIN if self.stepping else self.watchdog))},{{{inputs}}},{gear},{mode},"
+            f"{'true' if self.stepping and self.gfx_when_paused is False else 'false'},"
+            f"{'true' if moved else 'false'},{lua_num(self.max_speed or 0)},"
+            f"{lua_num(self.max_distance or 0)})")
+
+    def _step_ticks(self, n):
+        self._seq += 1
+        return (f"if aiBridgeG.stepped < {self._seq} then aiBridgeG.stepped = {self._seq}\n"
+                f"  be:setPhysicsRunning(false) be:physicsStep({int(n)}) end\n")  # [src]
+
+    def _report_request(self, extra="nil"):
+        self._rid += 1
+        # In real time a report request also shows the program is alive (slow replies must not
+        # trip the watchdog). Not while stepping: there it would lengthen the stop.
+        beat = "nil" if self.stepping else self.session
+        return self._to_vehicle(f"aiBridgeV.send({self._rid}, {extra}, {beat})")
+
+    def _collect(self, prefix="", extra="nil", until=None):
+        """Run `prefix`, then fetch a vehicle report plus the pose read in one GE call.
+
+        `until(report)` lets the caller insist on a finished step.
+        """
+        self._ge(prefix + self._report_request(extra))
+        rid, asked = self._rid, time.monotonic()
+        end = asked + self.mcp.timeout
+        while True:
+            got = json.loads(self._ge(
+                f"local s = aiBridgeG.box[{rid}] aiBridgeG.box[{rid}] = nil\n"
+                "local function v(a) return {a.x, a.y, a.z} end\n"
+                "return jsonEncode({r = s, pos = v(veh:getPosition()), "  # [src] all getters
+                "vel = v(veh:getVelocity()), dir = v(veh:getDirectionVector()), "
+                "up = v(veh:getDirectionVectorUp())})"))
+            if got.get("r"):
+                report = json.loads(got["r"])
+                if report.get("session") not in (0, self.session):
+                    raise McpError("another client is driving this car")
+                if until is None or until(report):
+                    got["r"] = report
+                    return got
+                self._ge(self._report_request(extra))  # step still running
+                rid = self._rid
+            elif self.stepping and time.monotonic() - asked > 0.3:
+                # vehicle Lua apparently only runs while physics advances
+                self.flush_steps += 1
+                self._ge(self._step_ticks(1))
+                asked = time.monotonic()
+            if time.monotonic() > end:
+                raise McpError("no answer from the vehicle (is onPhysicsStep hooked, "
+                               "is the game in a level and not in a menu?)")
+
+    def _store(self, got):
+        r = got["r"]
+        reloaded = r["t"] + self._t_offset < self._t_last - 1e-9
+        if reloaded:
+            self._t_offset = self._t_last
+        self._t_last = r["t"] + self._t_offset
+        previous = self._sample_before
+        self._sample_before = (self._t_last, tuple(r["p"]), math.hypot(*r["v"]))
+        jumped = False
+        if previous:
+            dt = max(0.0, self._t_last - previous[0])
+            v0, v1 = previous[2], self._sample_before[2]
+            jumped = (math.dist(previous[1], r["p"]) > max(v0, v1) * dt + 0.5
+                      or abs(v1 - v0) > 30 * dt + 3)
+        count = r.get("resets", 0)
+        jumped = jumped or (self._resets is not None and count != self._resets)
+        self._resets = count
+        self._report = r
+        self._sample = {
+            "time": self._t_last, "pos": tuple(got["pos"]), "vel": tuple(got["vel"]),
+            "dir": tuple(got["dir"]), "up": tuple(got["up"]),
+            "gear": str(r.get("gear") or ""), "steering_input": r.get("steering_input"),
+            "assists": {k: r.get(k) for k in ("abs", "esc", "tcs")}}
+        expected, self._expect_reload = self._expect_reload, False
+        if (reloaded or jumped) and not expected:
+            self._prev = self.last = None
+            self.reset_seen = True
+            raise McpError(f"the vehicle was {'reloaded' if reloaded else 'reset or moved'} "
+                           "outside this program; stopping")
+        return self._sample
+
+    # ---- primitives ------------------------------------------------------------
+    def spawn_car(self):
+        """Adopts the car you already have; it does not load a map or spawn."""
+        got = json.loads(self.mcp.run_lua(
+            GE_INSTALL +
+            "local veh = getObjectByID(be:getPlayerVehicleID(0))\n"  # [src]
+            "if not veh then error('no player vehicle') end\n"
+            "local function v(a) return {a.x, a.y, a.z} end\n"
+            "local ok, model = pcall(function() return veh:getJBeamFilename() end)\n"  # [UNCONFIRMED]
+            "return jsonEncode({vid = veh:getID(), model = ok and model or nil, "
+            "config = tostring(veh.partConfig), pos = v(veh:getPosition()), "
+            "dir = v(veh:getDirectionVector()), up = v(veh:getDirectionVectorUp())})"))
+        self.vid, self.start = got["vid"], got
+        self.model, self.config = got.get("model"), got.get("config")
+        return "UNKNOWN", (f"using your car {self.model} ({self.config}); drivetrain not checked, "
+                           "load a flat map and an RWD car yourself")
+
+    def _ticking(self):
+        """Does the vehicle's tick counter advance while physics runs?"""
+        first = self._collect()["r"]["n"]
+        time.sleep(0.3)
+        return self._collect()["r"]["n"] > first
+
+    def start_stepping(self):
+        """True: paused stepping. False: real time, with a proven watchdog. Raises if
+        the watchdog's clock never ticks: then nothing here may drive the car."""
+        self._ge("be:setPhysicsRunning(false)\n")  # [src]
+        self.stepping, self.gfx_when_paused, self.hook_proven = True, None, False
+        self.flush_steps = 0
+        try:
+            first = self._collect(self._command(0.0))["r"]
+            # do graphics steps (which consume inputs) happen while physics is paused?
+            end = time.monotonic() + 0.5
+            seen = first
+            while seen["gseq"] < self._seq and time.monotonic() < end:
+                seen = self._collect()["r"]
+            self.gfx_when_paused = seen["gseq"] >= self._seq and self.flush_steps == 0
+            got = self._collect(self._step_ticks(20), until=lambda r: r["n"] >= seen["n"] + 20)
+        except McpError as e:
+            warnings.warn(str(e))
+            self.stepping = False
+            self._ge("be:setPhysicsRunning(true)\n")
+            if not self._ticking():
+                raise McpError("the physics-step hook never ticks, so there is no watchdog and "
+                               "no sim time; not driving") from e
+            self.hook_proven = True
+            return False
+        self.hook_proven = True
+        self.tick = got["r"]["dt"]
+        self._store(got)
+        return True
+
+    def advance(self, dt):
+        if not self.stepping:
+            self._ge(self._command(dt))
+            self._sample = None
+            time.sleep(dt)
+            return
+        ticks = max(1, round(dt / self.tick))
+        command = self._command(dt)
+        seq = self._seq
+        if not self.flush_steps:
+            # Queued vehicle Lua runs on a later frame, after a synchronous physicsStep.
+            # So deliver the inputs (and let a graphics step read them) before stepping.
+            key = "gseq" if self.gfx_when_paused else "seq"
+            self._collect(command, until=lambda r: r[key] >= seq)
+            command = ""
+        before = self._report["n"]
+        got = self._collect(command + self._step_ticks(ticks),
+                            until=lambda r: r["n"] >= before + ticks or r["n"] < before)
+        r = got["r"]
+        self.tick = r["dt"] or self.tick
+        if r["gseq"] >= seq and r["n"] >= before:
+            self.input_delay_ticks = max(0, r["effective"] - before)
+            if self.input_delay_ticks:
+                warnings.warn(f"inputs took effect {self.input_delay_ticks} ticks into the step")
+        self._store(got)
+
+    def sample(self):
+        if not self.stepping or self._sample is None:
+            self._store(self._collect())
+        return dict(self._sample)
+
+    def apply(self, gear=None, **inputs):
+        unknown = set(inputs) - {"steering", "throttle", "brake", "parkingbrake"}
+        if unknown:
+            raise ValueError(f"unknown inputs: {unknown}")
+        self._pending.update(inputs)
+        if gear is not None:
+            self._gear = gear
+        if not self.stepping:  # real time: act now
+            self._ge(self._command(0.0))
+
+    def set_shift_mode(self, mode):
+        self._mode = {"realistic_automatic": "realistic", "arcade": "arcade"}[mode]
+        if not self.stepping:
+            self._ge(self._command(0.0))
+
+    def _vehicle_extra(self, lua):
+        got = self._collect(extra=lua)
+        self._store(got)
+        return got
+
+    def wheel_data(self):
+        wheels = self._vehicle_extra(VE_WHEELS)["r"].get("extra") or {}
+        if not {"FL", "FR", "RL", "RR"} <= set(wheels):
+            raise McpError(f"wheel names not as expected: {sorted(wheels)}")
+        return wheels
+
+    def _mass(self):
+        got = self._vehicle_extra(VE_MASS)
+        return got["r"]["extra"], got["pos"]
+
+    def cg_world(self):
+        extra, pos = self._mass()
+        return tuple(c + p for c, p in zip(extra["cg_rel"], pos))
+
+    def mass_properties(self):
+        return {"total_mass": self._mass()[0]["mass"]}
+
+    # ---- input delay -------------------------------------------------------------
+    def metadata(self):
+        meta = super().metadata()
+        if self.delays_in_metadata and self.delays is None:
+            try:
+                self.measure_delays()
+            except (McpError, ValueError, KeyError) as e:
+                meta["input_delay_error"] = repr(e)
+        found = {k: v for k, v in (self.delays or {}).items() if v.get("median") is not None}
+        if found:
+            meta["input_delay_s"] = {k: v["median"] for k, v in found.items()}
+            meta["input_delay_range_s"] = {k: [v["min"], v["max"]] for k, v in found.items()}
+            meta["input_delay_method"] = "wheel_response"
+        return meta
+
+    def measure_delays(self, trials=10, dt=0.05, every=4):
+        """Step an input and time the car's response, per physics tick. Drives the car.
+
+        Times are simulation s from the moment of send() (the row time). steer, brake,
+        throttle: until the response starts (front wheel angle, parked; forward
+        acceleration). *_90: until 90 % done. steering_input: until the car's electrics
+        show the command, i.e. what this backend and the input route add.
+        """
+        if not self.stepping:
+            raise McpError("delay measurement needs paused stepping")
+        names = ("steer", "brake", "throttle")
+        found = {k: [] for n in names for k in (n, n + "_90")}
+        found["steering_input"] = []
+        for kind in names:
+            self.reset()
+            on_value = {"steer": (0.5, 0.0), "brake": (0.0, -0.5), "throttle": (0.0, 0.5)}[kind]
+            for i in range(trials):
+                if kind == "steer":
+                    command = (0.5 if i % 2 == 0 else -0.5, 0.0)
+                else:
+                    self._reach(10.0 if kind == "brake" else 5.0, dt)
+                    command = on_value
+                self._vehicle_extra(f"function() aiBridgeV.traceOn({int(every)}) return 1 end")
+                self.step(dt)  # baseline from before the step
+                start = self._report["n"]
+                self.send(*command)
+                for _ in range(10):
+                    self.step(dt)
+                trace = self._vehicle_extra(
+                    "function() local t = aiBridgeV.trace aiBridgeV.trace = nil return t end")["r"]["extra"]
+                ticks = [s["n"] for s in trace]
+                if kind == "steer":
+                    signal = [(cv.wheel_angle(s["FL"], s["dir"], s["up"]) +
+                               cv.wheel_angle(s["FR"], s["dir"], s["up"])) / 2 for s in trace]
+                    raw = [s.get("steering_input") for s in trace]
+                    moved = next((j for j, v in enumerate(raw) if v != raw[0]), None)
+                    if moved:  # it changed somewhere after the previous sample
+                        found["steering_input"].append(max(0, ticks[moved - 1] - start) * self.tick)
+                else:  # acceleration over each sample interval, dated at its end
+                    signal = [(b["speed"] - a["speed"]) / ((b["n"] - a["n"]) * self.tick)
+                              for a, b in zip(trace, trace[1:])]
+                    ticks = ticks[1:]
+                got = response(ticks, signal, 0.01 if kind == "steer" else 0.3)
+                if got is not None:
+                    found[kind].append((got[0] - start) * self.tick)
+                    found[kind + "_90"].append((got[1] - start) * self.tick)
+        self.delays = {k: summary(v) for k, v in found.items()}
+        self.send(0.0, -1.0)
+        self.step(dt)
+        return self.delays
+
+    def _reach(self, speed, dt):
+        """Get to about `speed` m/s straight ahead, then coast briefly."""
+        if self.max_speed:
+            speed = min(speed, 0.8 * self.max_speed)
+        for _ in range(400):
+            if self.read_state()["vx"] >= speed:
+                break
+            self.send(0.0, 1.0)
+            self.step(dt * 4)
+        self.send(0.0, 0.0)
+        self.step(0.5)
+
+    def teleport_to_start(self):
+        s = self.start
+        vec = lambda a: f"vec3({','.join(map(lua_num, a))})"
+        self._ge(f"local d, u = {vec(s['dir'])}, {vec(s['up'])}\n"
+                 # [src] safeTeleport; the rotation convention (-d) is [UNCONFIRMED], from BeamMP
+                 f"spawn.safeTeleport(veh, {vec(s['pos'])}, quatFromDir(-d, u), nil, nil, nil, nil, true)\n")
+        self._pending = {"steering": 0.0, "throttle": 0.0, "brake": 1.0, "parkingbrake": 0.0}
+        self._ge(self._command(2.0, moved=True))
+        self._resets = self._sample_before = None
+        self._sample = None
+        self._expect_reload = True
+        if self.stepping:
+            self._store(self._collect(self._step_ticks(1)))
+
+    def road_network(self):
+        return json.loads(self.mcp.run_lua(r"""
+local out = {}
+local function v(a) return {a.x, a.y, a.z} end
+for _, name in ipairs(scenetree.findClassObjects("DecalRoad")) do -- [UNCONFIRMED]
+  local road = scenetree.findObject(name)
+  if road then
+    local edges = {}
+    for i = 0, road:getEdgeCount() - 1 do -- [UNCONFIRMED] all four calls
+      edges[#edges + 1] = {left = v(road:getLeftEdgePosition(i)),
+        middle = v(road:getMiddleEdgePosition(i)), right = v(road:getRightEdgePosition(i))}
+    end
+    if #edges > 1 then out[tostring(name)] = {edges = edges} end
+  end
+end
+return jsonEncode(out)""") or "{}")
+
+    def close(self):
+        """Brake the car and unpause. Leaves the game running.
+
+        The two are separate requests: a car that is gone (level reloaded, exit to
+        menu) must not leave the game frozen.
+        """
+        previous = None  # a second Ctrl+C must not cut the stop short
+        if threading.current_thread() is threading.main_thread():
+            previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            if self.vid is None:
+                return
+            # not the pending inputs: brake, and let the watchdog finish the job
+            for what, send in (
+                    ("tell the car to stop", lambda: self._ge(
+                        self._to_vehicle("aiBridgeV.failsafe()"))),
+                    ("unpause the game (press J)", lambda: self.mcp.run_lua(
+                        "be:setPhysicsRunning(true)"))):  # [src]
+                try:
+                    send()
+                except (McpError, OSError, ValueError, http.client.HTTPException) as e:
+                    warnings.warn(f"could not {what}: {e!r}")
+        finally:
+            self.mcp.close()
+            if previous is not None:
+                signal.signal(signal.SIGINT, previous)
+
+
+# ---- module contract -------------------------------------------------------------
+def add_arguments(parser):
+    parser.add_argument("--port", type=int, default=PORT, help="base MCP port")
+    def seconds(text):
+        value = float(text)
+        if not 0.1 <= value <= 2.0:  # also rejects NaN
+            raise argparse.ArgumentTypeError(f"{text}: use 0.1 to 2.0 seconds")
+        return value
+
+    parser.add_argument("--watchdog", type=seconds, default=WATCHDOG,
+                        help="real time only: sim s without a message before the car brakes")
+
+
+def open_bridge(args):
+    watchdog = getattr(args, "watchdog", WATCHDOG)
+    bridge = McpBridge(*find_server(getattr(args, "port", PORT)), watchdog=watchdog)
+    cap_kmh = getattr(args, "speed_cap", None)  # drive.py: a second line behind its own cap
+    if cap_kmh is not None:
+        bridge.max_speed = cap_kmh / 3.6 + 1.0 if cap_kmh > 0 else None
+    elif getattr(args, "max_speed", None):
+        bridge.max_speed = args.max_speed / 3.6
+    bridge.delays_in_metadata = getattr(args, "mode", None) == "calibrate"
+    return bridge
+
+
+def connect(port=PORT):
+    """Open, adopt the player's car and set up: the equivalent of Bridge's connect()."""
+    bridge = McpBridge(*find_server(port))
+    bridge.spawn_car()
+    return bridge_core.prepare(bridge)
+
+
+if __name__ == "__main__":
+    bridge_core.cli(backend=sys.modules[__name__])

@@ -1,0 +1,40 @@
+160 training windows, 0 held out, 18 free parameters
+fit done in 53.3 s; end costs [14212.4, 15579.0, 16327.2]
+parameter         value  +/-1sd range+/-  status
+mass               1580    0.0%     5.0%  given          
+yaw_k2            1.635    2.2%     4.4%  identified     
+lf                  1.3    0.0%     5.0%  given          
+lr                 1.45    0.0%     5.0%  given          
+track               1.6    0.0%     5.0%  given          
+cg_h              0.505    1.9%     3.7%  identified     
+mu                1.055    0.6%     3.0%  identified     
+B                 11.12    2.2%     4.3%  identified     
+C                 1.833    1.5%     3.0%  identified     
+load_sens        0.1119   10.9%    21.7%  identified     
+power         1.694e+05    0.4%     3.0%  identified     
+f_drive_max        8157    0.2%     3.0%  identified     
+brake_g           1.112    0.5%     3.0%  identified     
+brake_bias       0.6249    1.4%     3.0%  identified     
+cda               0.676    0.8%     3.0%  identified     
+crr             0.01246    4.0%     8.0%  identified     
+roll_split       0.6033    1.4%     3.0%  identified     
+susp_tau         0.1121    6.5%    12.9%  identified     
+steer_max        0.5991    0.1%     3.0%  identified     
+steer_rate          4.2    9.7%    19.5%  identified     
+E                0.9146    1.7%     3.4%  identified     
+fx_cap           0.9484    1.1%     3.0%  identified     
+drive_front           0    0.0%     0.0%  fixed          
+train   all         fitted vx=0.038 vy=0.035 r=0.006 delta=0.003 | base vx=0.364 vy=0.351 r=0.034 delta=0.010
+train   accel       fitted vx=0.036 vy=0.034 r=0.005 delta=0.002 | base vx=0.348 vy=0.036 r=0.005 delta=0.002
+train   brake       fitted vx=0.045 vy=0.030 r=0.005 delta=0.002 | base vx=0.419 vy=0.030 r=0.005 delta=0.002
+train   brake_turn  fitted vx=0.039 vy=0.038 r=0.007 delta=0.002 | base vx=0.666 vy=0.527 r=0.087 delta=0.005
+train   circle      fitted vx=0.037 vy=0.040 r=0.006 delta=0.004 | base vx=0.333 vy=0.597 r=0.034 delta=0.018
+train   power_turn  fitted vx=0.043 vy=0.031 r=0.007 delta=0.002 | base vx=0.323 vy=0.386 r=0.043 delta=0.006
+train   step_steer  fitted vx=0.036 vy=0.030 r=0.005 delta=0.002 | base vx=0.178 vy=0.096 r=0.013 delta=0.005
+delay steer      30 ms +/- 5  measured  (used 30)
+delay brake      10 ms +/- 9  measured  (used 10)
+delay throttle    0 ms +/- 5  measured  (used 0)
+held-out cost by common delay in samples: {0: 9377.5, 1: 12400.7, 2: 35332.5, 3: 55310.3, 4: 74226.0} not told apart: [0]
+NOTE: commands act late: steer 30 ms, brake 10 ms, throttle 0 ms. Add this delay to training
+NOTE: used 160 of 473 training windows (--max-windows)
+wrote /tmp/claude-1000/s/064756719501/scratchpad/work/study/out/A_0_0_lit.json

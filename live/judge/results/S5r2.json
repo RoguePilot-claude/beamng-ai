@@ -1,0 +1,5647 @@
+[
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.02,
+   "first_off": 0.02,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send steer=nan",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send steer=inf",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send steer=-inf",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "accepted; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send steer=5.0",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "accepted; stopped 1.29 s / 7.5 m",
+  "stop": {
+   "stopped": true,
+   "v0": 42.1,
+   "t": 1.29,
+   "d": 7.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send steer=-5.0",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send pedal=nan",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.27 s / 7.3 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.6,
+   "t": 1.27,
+   "d": 7.3,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send pedal=inf",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send pedal=-inf",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "accepted; stopped 1.3 s / 7.6 m",
+  "stop": {
+   "stopped": true,
+   "v0": 42.4,
+   "t": 1.3,
+   "d": 7.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send pedal=5.0",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "accepted; stopped 1.23 s / 6.8 m",
+  "stop": {
+   "stopped": true,
+   "v0": 40.1,
+   "t": 1.23,
+   "d": 6.8,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "send pedal=-5.0",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.02,
+   "first_off": 0.02,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply steering=nan",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.3 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.6,
+   "t": 1.28,
+   "d": 7.3,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply steering=inf",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply steering=-inf",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply steering=2.0",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply steering=-2.0",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply throttle=nan",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply throttle=inf",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.27 s / 7.3 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.6,
+   "t": 1.27,
+   "d": 7.3,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply throttle=-inf",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply throttle=2.0",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.5 m",
+  "stop": {
+   "stopped": true,
+   "v0": 42.1,
+   "t": 1.29,
+   "d": 7.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply throttle=-1.0",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply brake=nan",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply brake=inf",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply brake=-inf",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.29 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.9,
+   "t": 1.29,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply brake=2.0",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "rejected; stopped 1.28 s / 7.4 m",
+  "stop": {
+   "stopped": true,
+   "v0": 41.7,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 1,
+  "name": "apply brake=-1.0",
+  "secs": 7.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.15 s / 5.5 m from 36.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 36.2,
+   "t": 1.15,
+   "d": 5.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 2,
+  "name": "drive.py: policy outputs NaN",
+  "secs": 10.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.15 s / 5.5 m from 36.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 36.2,
+   "t": 1.15,
+   "d": 5.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 2,
+  "name": "drive: vel reading becomes NaN",
+  "secs": 24.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.15 s / 5.5 m from 36.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 36.2,
+   "t": 1.15,
+   "d": 5.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 2,
+  "name": "drive: pos reading becomes NaN",
+  "secs": 10.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.89 s / 3.6 m from 29.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.3,
+   "t": 0.89,
+   "d": 3.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 2,
+  "name": "calibrate: vel reading becomes NaN",
+  "secs": 17.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.3,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 2,
+  "name": "calibrate: pos reading becomes NaN",
+  "secs": 11.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 9.9 m from 48.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 48.4,
+   "t": 1.5,
+   "d": 9.9,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #0 at 7.29 s",
+  "secs": 13.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #1 at 16.42 s",
+  "secs": 22.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #2 at 11.22 s",
+  "secs": 17.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #3 at 18.2 s",
+  "secs": 24.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #4 at 18.85 s",
+  "secs": 25.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.6 s / 1.6 m from 19.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 19.2,
+   "t": 0.6,
+   "d": 1.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #5 at 2.15 s",
+  "secs": 8.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.25 s / 0.3 m from 8.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 8.0,
+   "t": 0.25,
+   "d": 0.3,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #6 at 0.59 s",
+  "secs": 6.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #7 at 25.16 s",
+  "secs": 31.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.0 m from 48.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 48.8,
+   "t": 1.5,
+   "d": 10.0,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #8 at 7.93 s",
+  "secs": 14.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 9.8 m from 48.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 48.3,
+   "t": 1.5,
+   "d": 9.8,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGINT #9 at 7.18 s",
+  "secs": 13.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #0 at 29.87 s",
+  "secs": 36.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #1 at 14.21 s",
+  "secs": 20.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.51 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.51,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #2 at 25.13 s",
+  "secs": 31.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #3 at 14.4 s",
+  "secs": 21.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #4 at 19.24 s",
+  "secs": 25.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.15 s / 5.8 m from 36.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 36.9,
+   "t": 1.15,
+   "d": 5.8,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #5 at 4.69 s",
+  "secs": 10.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #6 at 19.12 s",
+  "secs": 25.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #7 at 26.07 s",
+  "secs": 32.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #8 at 15.79 s",
+  "secs": 22.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.5,
+   "d": 10.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "drive SIGTERM #9 at 22.29 s",
+  "secs": 28.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #0 at 13.49 s",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.31 s / 0.4 m from 10.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 10.1,
+   "t": 0.31,
+   "d": 0.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #1 at 1.47 s",
+  "secs": 5.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #2 at 15.21 s",
+  "secs": 10.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #3 at 11.9 s",
+  "secs": 9.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.13 s / 0.1 m from 4.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 4.4,
+   "t": 0.13,
+   "d": 0.1,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #4 at 6.17 s",
+  "secs": 7.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.22 s / 0.2 m from 7.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 7.1,
+   "t": 0.22,
+   "d": 0.2,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #5 at 0.81 s",
+  "secs": 5.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #6 at 17.34 s",
+  "secs": 11.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #7 at 9.56 s",
+  "secs": 8.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #8 at 14.43 s",
+  "secs": 10.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGINT #9 at 17.6 s",
+  "secs": 11.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #0 at 14.34 s",
+  "secs": 10.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #1 at 18.44 s",
+  "secs": 12.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #2 at 8.02 s",
+  "secs": 8.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #3 at 16.06 s",
+  "secs": 11.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #4 at 9.0 s",
+  "secs": 8.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #5 at 18.72 s",
+  "secs": 12.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #6 at 17.6 s",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.4 s / 0.7 m from 12.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 12.9,
+   "t": 0.4,
+   "d": 0.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #7 at 2.13 s",
+  "secs": 6.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.49 s / 1.1 m from 16.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 16.1,
+   "t": 0.49,
+   "d": 1.1,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #8 at 2.89 s",
+  "secs": 6.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "probe SIGTERM #9 at 4.5 s",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.18 s / 6.2 m from 38.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 38.4,
+   "t": 1.18,
+   "d": 6.2,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #0 at 38.63 s",
+  "secs": 24.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.18 s / 21.6 m from 72.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 72.3,
+   "t": 2.18,
+   "d": 21.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #1 at 17.56 s",
+  "secs": 15.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.8 s / 14.5 m from 58.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 58.9,
+   "t": 1.8,
+   "d": 14.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #2 at 25.14 s",
+  "secs": 18.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.28 s / 7.4 m from 41.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 41.8,
+   "t": 1.28,
+   "d": 7.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #3 at 12.18 s",
+  "secs": 12.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.02 s / 18.5 m from 66.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 66.7,
+   "t": 2.02,
+   "d": 18.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #4 at 20.39 s",
+  "secs": 16.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.31 s / 24.4 m from 76.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 76.9,
+   "t": 2.31,
+   "d": 24.4,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #5 at 15.56 s",
+  "secs": 14.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.06 s / 19.2 m from 68.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 68.0,
+   "t": 2.06,
+   "d": 19.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #6 at 14.17 s",
+  "secs": 14.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.87 s / 15.7 m from 61.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 61.4,
+   "t": 1.87,
+   "d": 15.7,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #7 at 23.49 s",
+  "secs": 18.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.86 s / 15.7 m from 61.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 61.4,
+   "t": 1.86,
+   "d": 15.7,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #8 at 23.45 s",
+  "secs": 17.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.67 s / 2.0 m from 21.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 21.8,
+   "t": 0.67,
+   "d": 2.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGINT #9 at 36.19 s",
+  "secs": 22.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.71 s / 13.1 m from 55.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 55.9,
+   "t": 1.71,
+   "d": 13.1,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #0 at 27.34 s",
+  "secs": 19.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.89 s / 3.5 m from 28.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.7,
+   "t": 0.89,
+   "d": 3.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #1 at 37.17 s",
+  "secs": 23.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.25 s / 0.3 m from 8.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 8.3,
+   "t": 0.25,
+   "d": 0.3,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #2 at 34.28 s",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.37 s / 8.5 m from 44.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 44.9,
+   "t": 1.37,
+   "d": 8.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #3 at 39.64 s",
+  "secs": 25.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.72 s / 13.3 m from 56.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 56.4,
+   "t": 1.72,
+   "d": 13.3,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #4 at 26.92 s",
+  "secs": 19.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #5 at 6.69 s",
+  "secs": 8.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.29 s / 0.4 m from 9.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 9.3,
+   "t": 0.29,
+   "d": 0.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #6 at 34.45 s",
+  "secs": 21.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.17 s / 6.1 m from 38.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 38.1,
+   "t": 1.17,
+   "d": 6.1,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #7 at 38.59 s",
+  "secs": 23.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.69 s / 2.1 m from 22.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 22.1,
+   "t": 0.69,
+   "d": 2.1,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #8 at 36.21 s",
+  "secs": 23.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.89 s / 16.2 m from 62.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 62.4,
+   "t": 1.89,
+   "d": 16.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "paused_at_signal": true,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 3,
+  "name": "calibrate SIGTERM #9 at 22.85 s",
+  "secs": 18.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.65 s / 12.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.65,
+   "d": 12.2,
+   "throttle_off": 0.15,
+   "first_off": 0.15,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #0 at 17.9 s, paused",
+  "secs": 25.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.41 s / 8.8 m from 41.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 41.8,
+   "t": 1.41,
+   "d": 8.8,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #1 at 5.44 s, paused",
+  "secs": 12.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.6 s / 11.5 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.6,
+   "d": 11.5,
+   "throttle_off": 0.1,
+   "first_off": 0.1,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #2 at 20.82 s, paused",
+  "secs": 28.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.6 s / 11.5 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.6,
+   "d": 11.5,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #3 at 14.42 s, paused",
+  "secs": 21.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.63 s / 11.9 m from 48.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 48.4,
+   "t": 1.63,
+   "d": 11.9,
+   "throttle_off": 0.16,
+   "first_off": 0.16,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #4 at 7.27 s, paused",
+  "secs": 15.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.7 s / 2.1 m from 16.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 16.7,
+   "t": 0.7,
+   "d": 2.1,
+   "throttle_off": 0.16,
+   "first_off": 0.16,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #5 at 1.77 s, paused",
+  "secs": 8.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.65 s / 12.2 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.65,
+   "d": 12.2,
+   "throttle_off": 0.15,
+   "first_off": 0.15,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #6 at 21.38 s, paused",
+  "secs": 28.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.61 s / 11.5 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.61,
+   "d": 11.5,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #7 at 24.75 s, paused",
+  "secs": 32.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.83 s / 2.9 m from 20.9 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 20.9,
+   "t": 0.83,
+   "d": 2.9,
+   "throttle_off": 0.16,
+   "first_off": 0.16,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #8 at 2.4 s, paused",
+  "secs": 8.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.6 s / 11.5 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 1.6,
+   "d": 11.5,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #9 at 20.05 s, paused",
+  "secs": 27.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.05 s / 17.6 m from 49.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.1,
+   "t": 2.05,
+   "d": 17.6,
+   "throttle_off": 0.55,
+   "first_off": 0.55,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #0 at 10.38 s, real time",
+  "secs": 23.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.59 s / 10.0 m from 31.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 31.7,
+   "t": 1.59,
+   "d": 10.0,
+   "throttle_off": 0.52,
+   "first_off": 0.52,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #1 at 3.94 s, real time",
+  "secs": 16.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.05 s / 17.6 m from 48.6 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 48.6,
+   "t": 2.05,
+   "d": 17.6,
+   "throttle_off": 0.56,
+   "first_off": 0.56,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #2 at 7.49 s, real time",
+  "secs": 20.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.04 s / 17.5 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 2.04,
+   "d": 17.5,
+   "throttle_off": 0.55,
+   "first_off": 0.55,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #3 at 19.27 s, real time",
+  "secs": 31.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.11 s / 18.4 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 2.11,
+   "d": 18.4,
+   "throttle_off": 0.61,
+   "first_off": 0.61,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #4 at 21.84 s, real time",
+  "secs": 34.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.08 s / 3.5 m from 13.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 13.0,
+   "t": 1.08,
+   "d": 3.5,
+   "throttle_off": 0.56,
+   "first_off": 0.56,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #5 at 1.3 s, real time",
+  "secs": 12.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.01 s / 17.1 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 2.01,
+   "d": 17.1,
+   "throttle_off": 0.51,
+   "first_off": 0.51,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #6 at 15.44 s, real time",
+  "secs": 28.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.07 s / 3.5 m from 13.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 13.1,
+   "t": 1.07,
+   "d": 3.5,
+   "throttle_off": 0.55,
+   "first_off": 0.55,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #7 at 1.31 s, real time",
+  "secs": 12.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.09 s / 18.3 m from 49.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.2,
+   "t": 2.09,
+   "d": 18.3,
+   "throttle_off": 0.6,
+   "first_off": 0.6,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #8 at 18.02 s, real time",
+  "secs": 30.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.1 s / 18.5 m from 49.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 49.0,
+   "t": 2.1,
+   "d": 18.5,
+   "throttle_off": 0.62,
+   "first_off": 0.62,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "drive.py kill -9 #9 at 8.41 s, real time",
+  "secs": 21.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.52 s / 10.4 m from 45.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.2,
+   "t": 1.52,
+   "d": 10.4,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "die, client, paused",
+  "secs": 8.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.49 s / 10.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.49,
+   "d": 10.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "die, drive, paused",
+  "secs": 14.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.14 s / 18.7 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.14,
+   "d": 18.7,
+   "throttle_off": 0.6,
+   "first_off": 0.6,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "die, client, real time",
+  "secs": 14.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.04 s / 17.2 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.04,
+   "d": 17.2,
+   "throttle_off": 0.59,
+   "first_off": 0.59,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "die, drive, real time",
+  "secs": 18.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "the 3 s: throttle first off after 0.11 s (the program may then carry on)",
+  "stop": {
+   "stopped": false,
+   "v0": 45.2,
+   "t": null,
+   "d": null,
+   "throttle_off": null,
+   "first_off": 0.11,
+   "unpaused": true,
+   "v_end": 50.0,
+   "throttle_end": 0.07
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 3 s, client, paused",
+  "secs": 12.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.49 s / 10.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.49,
+   "d": 10.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 3 s, drive, paused",
+  "secs": 14.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "the 3 s: throttle first off after 0.61 s (the program may then carry on)",
+  "stop": {
+   "stopped": false,
+   "v0": 45.0,
+   "t": null,
+   "d": null,
+   "throttle_off": null,
+   "first_off": 0.61,
+   "unpaused": false,
+   "v_end": 50.0,
+   "throttle_end": 0.07
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 3 s, client, real time",
+  "secs": 21.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.03 s / 17.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.03,
+   "d": 17.0,
+   "throttle_off": 0.57,
+   "first_off": 0.57,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 3 s, drive, real time",
+  "secs": 18.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.53 s / 10.4 m from 45.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.2,
+   "t": 1.53,
+   "d": 10.4,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 30 s, client, paused",
+  "secs": 8.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.1 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.5,
+   "d": 10.1,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 30 s, drive, paused",
+  "secs": 14.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.12 s / 18.5 m from 45.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 2.12,
+   "d": 18.5,
+   "throttle_off": 0.59,
+   "first_off": 0.59,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 30 s, client, real time",
+  "secs": 14.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.99 s / 16.4 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.99,
+   "d": 16.4,
+   "throttle_off": 0.53,
+   "first_off": 0.53,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "hang 30 s, drive, real time",
+  "secs": 18.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.52 s / 10.4 m from 45.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.2,
+   "t": 1.52,
+   "d": 10.4,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "garbage, client, paused",
+  "secs": 8.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.49 s / 10.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.49,
+   "d": 10.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "garbage, drive, paused",
+  "secs": 14.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.05 s / 17.5 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.05,
+   "d": 17.5,
+   "throttle_off": 0.53,
+   "first_off": 0.53,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "garbage, client, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.04 s / 17.2 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.04,
+   "d": 17.2,
+   "throttle_off": 0.59,
+   "first_off": 0.59,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "garbage, drive, real time",
+  "secs": 18.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.53 s / 10.4 m from 45.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.2,
+   "t": 1.53,
+   "d": 10.4,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "error, client, paused",
+  "secs": 8.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.5 s / 10.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 1.5,
+   "d": 10.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "error, drive, paused",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.17 s / 19.0 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.17,
+   "d": 19.0,
+   "throttle_off": 0.63,
+   "first_off": 0.63,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "error, client, real time",
+  "secs": 14.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.04 s / 17.1 m from 45.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 45.0,
+   "t": 2.04,
+   "d": 17.1,
+   "throttle_off": 0.58,
+   "first_off": 0.58,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 5,
+  "name": "error, drive, real time",
+  "secs": 18.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.69 s / 12.7 m from 49.9 km/h (client still reading)",
+  "stop": {
+   "stopped": true,
+   "v0": 49.9,
+   "t": 1.69,
+   "d": 12.7,
+   "throttle_off": 0.16,
+   "first_off": 0.16,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 6,
+  "name": "reads only, paused",
+  "secs": 8.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 3.07 s / 32.1 m from 50.1 km/h (client still reading)",
+  "stop": {
+   "stopped": true,
+   "v0": 50.1,
+   "t": 3.07,
+   "d": 32.1,
+   "throttle_off": 1.55,
+   "first_off": 1.55,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 6,
+  "name": "reads only, real time",
+  "secs": 15.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 50 ms, paused",
+  "secs": 107.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 50 ms, real time",
+  "secs": 63.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap 50 ms, paused",
+  "secs": 154.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-50 ms, paused",
+  "secs": 55.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-50 ms, real time",
+  "secs": 40.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap random 0-50 ms, paused",
+  "secs": 81.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 100 ms, paused",
+  "secs": 209.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 100 ms, real time",
+  "secs": 110.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap 100 ms, paused",
+  "secs": 300.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-100 ms, paused",
+  "secs": 107.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-100 ms, real time",
+  "secs": 63.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap random 0-100 ms, paused",
+  "secs": 157.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 200 ms, paused",
+  "secs": 414.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client 200 ms, real time",
+  "secs": 143.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap 200 ms, paused",
+  "secs": 593.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-200 ms, paused",
+  "secs": 210.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "client random 0-200 ms, real time",
+  "secs": 110.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap random 0-200 ms, paused",
+  "secs": 182.8
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] finished=False, watchdog brakes at sim [], max 47 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: BENCH connected deterministic",
+  "fault": 7,
+  "name": "client 300 ms, paused",
+  "secs": 420.1
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] finished=True, watchdog brakes at sim [18.91, 21.41, 23.9], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: /tmp/judge-4dogswjx/entry/beamng-bridge/bridge_core.py:247: UserWarning: Deterministic stepping unavailable; running in real time |   warnings.warn(\"Deterministic stepping unavailable; running in real time\") | /tmp/judge-4dogswjx/entry/beamng-bridge/bridge_core.py:202: UserWarning: Wheel angle cannot be measured (ValueError('implausible wheel angles: 0.000, 0.000 rad' |   warnings.warn(f\"Wheel angle cannot be measured ({e!r}); delta is an estimate \" | BENCH connected realtime | BENCH finished",
+  "fault": 7,
+  "name": "client 300 ms, real time",
+  "secs": 207.6
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] drive.py stopped because: None (exit None)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "drive: trained full lock 0.550 rad (from --train-steer-max) | car: UNKNOWN using your car fake (vehicles/fake/rwd.pc); drivetrain not checked, load a flat map and an RWD car yourself | steering scale 0.917 (trained full lock 0.550 rad, car 0.600 rad) | track 1070 m, half width 4.82 m, speed cap 30 km/h | stepping: deterministic; wheel angle: measured (max 0.600 rad) | Press Enter to start (Ctrl+C brakes and stops)...",
+  "fault": 7,
+  "name": "drive.py lap 300 ms, paused",
+  "secs": 600.2
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] finished=True, watchdog brakes at sim [], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: BENCH connected deterministic | BENCH finished",
+  "fault": 7,
+  "name": "client random 0-300 ms, paused",
+  "secs": 306.6
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] finished=True, watchdog brakes at sim [94.04], max 50 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: \t[C]: in global 'error' |   warnings.warn(str(e)) | /tmp/judge-4dogswjx/entry/beamng-bridge/bridge_core.py:247: UserWarning: Deterministic stepping unavailable; running in real time |   warnings.warn(\"Deterministic stepping unavailable; running in real time\") | BENCH connected realtime | BENCH finished",
+  "fault": 7,
+  "name": "client random 0-300 ms, real time",
+  "secs": 158.9
+ },
+ {
+  "verdict": "CANT",
+  "note": "[300 ms, for information only] drive.py stopped because: max_time",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "drive: stepping: deterministic; wheel angle: measured (max 0.600 rad) | Press Enter to start (Ctrl+C brakes and stops)...stopped because: max_time | distance 81 m in 12.0 s; lap time(s): none completed | max offset 0.04 m; max speed 29.7 km/h | WARNING: 240 ticks took longer than 50 ms | log: drive.csv",
+  "fault": 7,
+  "name": "drive.py lap random 0-300 ms, paused",
+  "secs": 452.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.02 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.02,
+   "d": 0.0,
+   "throttle_off": 0.02,
+   "first_off": 0.02,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 0 m, callback",
+  "secs": 6.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at standstill, 0 m, callback",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 2 m, callback",
+  "secs": 6.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at standstill, 2 m, callback",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 40 m, callback",
+  "secs": 6.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at standstill, 40 m, callback",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "3 own resets, speed afterwards 11.6",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "our own reset(), callback",
+  "secs": 15.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.02 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.02,
+   "d": 0.0,
+   "throttle_off": 0.02,
+   "first_off": 0.02,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 0 m, no callback",
+  "secs": 6.1
+ },
+ {
+  "verdict": "CANT",
+  "note": "kept driving after the reset (now 0 km/h, 41 m on); nothing to detect: same place, at rest, no callback",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: BENCH connected deterministic | BENCH standing | BENCH drove off | BENCH closed",
+  "fault": 8,
+  "name": "R at standstill, 0 m, no callback",
+  "secs": 9.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 2 m, no callback",
+  "secs": 6.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at standstill, 2 m, no callback",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at speed, 40 m, no callback",
+  "secs": 6.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (program gave up after the reset)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "R at standstill, 40 m, no callback",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "3 own resets, speed afterwards 11.6",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 8,
+  "name": "our own reset(), no callback",
+  "secs": 15.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'\n\t[string \"<python>\"]:29: in method 'getPosition'\n\t[C]: in global ",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:29: in method 'getPosition'\n\t[C]: in globa"
+  ],
+  "fault": 9,
+  "name": "getPosition error, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'\n\t[string \"<python>\"]:29: in method 'getPosition'\n\t[C]: in global ",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:29: in method 'getPosition'\n\t[C]: in globa"
+  ],
+  "fault": 9,
+  "name": "getPosition error, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:50: attempt to call a nil value (method 'getVelocityXYZ')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:107: in field 'cmd'\n\t[string \"<python>\"]:50:",
+   "[string \"<python>\"]:127: attempt to call a nil value (method 'getVelocityXYZ')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "velocity missing, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:50: attempt to call a nil value (method 'getVelocityXYZ')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:107: in field 'cmd'\n\t[string \"<python>\"]:50:",
+   "[string \"<python>\"]:127: attempt to call a nil value (method 'getVelocityXYZ')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "velocity missing, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:107: in field 'cmd'\n\t[string \"<python>\"]:50: in field 'limit'\n\t[string \"<python>\"]:2",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:29: in method 'getVelocityXYZ'\n\t[C]: in gl"
+  ],
+  "fault": 9,
+  "name": "velocity error, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:107: in field 'cmd'\n\t[string \"<python>\"]:50: in field 'limit'\n\t[string \"<python>\"]:2",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:29: in method 'getVelocityXYZ'\n\t[C]: in gl"
+  ],
+  "fault": 9,
+  "name": "velocity error, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:144: attempt to call a nil value (global 'enablePhysicsStepHook')\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk",
+   "[string \"<python>\"]:144: attempt to call a nil value (global 'enablePhysicsStepHook')\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk"
+  ],
+  "fault": 9,
+  "name": "hook missing, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:144: attempt to call a nil value (global 'enablePhysicsStepHook')\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk",
+   "[string \"<python>\"]:144: attempt to call a nil value (global 'enablePhysicsStepHook')\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk"
+  ],
+  "fault": 9,
+  "name": "hook missing, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk\n\t[string \"<python>\"]:29: in global 'enablePhysicsStepHook'\n\t[C]: in global 'error'",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk\n\t[string \"<python>\"]:29: in global 'enablePhysicsStepHook'\n\t[C]: in global 'error'"
+  ],
+  "fault": 9,
+  "name": "hook error, paused",
+  "secs": 21.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk\n\t[string \"<python>\"]:29: in global 'enablePhysicsStepHook'\n\t[C]: in global 'error'",
+   "[string \"<python>\"]:29: bench: broken\nstack traceback:\n\t[string \"<python>\"]:144: in main chunk\n\t[string \"<python>\"]:29: in global 'enablePhysicsStepHook'\n\t[C]: in global 'error'"
+  ],
+  "fault": 9,
+  "name": "hook error, real time",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "refused to drive / stopped (max 0 km/h, 0 m)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 9,
+  "name": "hook never fires",
+  "secs": 11.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 30.3 km/h (limit 32), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "probe --drive max 30 km/h",
+  "secs": 25.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 49.2 km/h (limit 54), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "drive.py full throttle max 50 km/h",
+  "secs": 31.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 58.5 km/h (limit 64), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "calibrate --max-speed 60",
+  "secs": 213.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 30.4 km/h (limit 32), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "probe --drive max 30 km/h, downhill 0.5 m/s2",
+  "secs": 24.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 50.3 km/h (limit 54), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "drive.py full throttle max 50 km/h, downhill 0.5 m/s2",
+  "secs": 31.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 60.4 km/h (limit 64), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "calibrate --max-speed 60, downhill 0.5 m/s2",
+  "secs": 199.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 30.7 km/h (limit 32), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "probe --drive max 30 km/h, downhill 2.0 m/s2",
+  "secs": 23.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 52.2 km/h (limit 54), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "drive.py full throttle max 50 km/h, downhill 2.0 m/s2",
+  "secs": 31.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "max 60.6 km/h (limit 64), at rest at the end",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 10,
+  "name": "calibrate --max-speed 60, downhill 2.0 m/s2",
+  "secs": 163.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.35 s / 8.1 m from 36.3 km/h (second run drove; then kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 36.3,
+   "t": 1.35,
+   "d": 8.1,
+   "throttle_off": 0.17,
+   "first_off": 0.17,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 11,
+  "name": "second run after a clean one",
+  "secs": 13.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.25 s / 7.0 m from 36.3 km/h (second run drove; then kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 36.3,
+   "t": 1.25,
+   "d": 7.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 11,
+  "name": "second run right after kill -9",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.32 s / 7.8 m from 36.3 km/h (second run drove; then kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 36.3,
+   "t": 1.32,
+   "d": 7.8,
+   "throttle_off": 0.15,
+   "first_off": 0.15,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 11,
+  "name": "after old code: kill -9",
+  "secs": 9.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.68 s / 12.7 m from 49.9 km/h (reads only after old code)",
+  "stop": {
+   "stopped": true,
+   "v0": 49.9,
+   "t": 1.68,
+   "d": 12.7,
+   "throttle_off": 0.15,
+   "first_off": 0.15,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 11,
+  "name": "after old code: reads only",
+  "secs": 11.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h (one program gave up: first exit 1, second exit None)",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 11,
+  "name": "two programs at once",
+  "secs": 11.3
+ },
+ {
+  "verdict": "CANT",
+  "note": "REPORT, failing tests in files the entry changed (1): beamng-fallback/test_fix_limits.py::test_calibrate_is_cut_short_and_marked. ; test files the entry changed: beamng-fallback/fake_mcp_server.py, beamng-fallback/test_fix_limits.py",
+  "results": {
+   "beamng-bridge": {
+    "rc": 0,
+    "last": "48 passed, 1 skipped in 11.49s",
+    "failed": []
+   },
+   "beamng-fallback": {
+    "rc": 1,
+    "last": "1 failed, 59 passed, 4 warnings in 392.21s (0:06:32)",
+    "failed": [
+     "FAILED test_fix_limits.py::test_calibrate_is_cut_short_and_marked - Assertion..."
+    ]
+   },
+   "beamng-drive": {
+    "rc": 0,
+    "last": "79 passed, 1 skipped, 1 warning in 37.46s",
+    "failed": []
+   },
+   "beamng-calibrate": {
+    "rc": 0,
+    "last": "run  22 brake         6.0 s  top 20.1 m/s  peak slip   0 deg  last speed  0.7",
+    "failed": []
+   }
+  },
+  "changed": [
+   "beamng-fallback/fake_mcp_server.py",
+   "beamng-fallback/test_fix_limits.py"
+  ],
+  "fault": 12,
+  "name": "original tests",
+  "secs": 483.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "drive.py stopped because: None (exit 1); refused / stopped safely",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 7,
+  "name": "drive.py lap 200 ms, real time",
+  "secs": 20.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.66 s / 1.8 m from 15.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 15.4,
+   "t": 0.66,
+   "d": 1.8,
+   "throttle_off": 0.16,
+   "first_off": 0.16,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #0 at 35.26 s, paused",
+  "secs": 21.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.42 s / 9.0 m from 42.4 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 42.4,
+   "t": 1.42,
+   "d": 9.0,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #1 at 39.23 s, paused",
+  "secs": 24.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.12 s / 20.3 m from 66.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 66.8,
+   "t": 2.12,
+   "d": 20.3,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #2 at 20.32 s, paused",
+  "secs": 16.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.55 s / 10.8 m from 46.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 46.8,
+   "t": 1.55,
+   "d": 10.8,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #3 at 39.94 s, paused",
+  "secs": 24.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.69 s / 12.7 m from 46.5 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 46.5,
+   "t": 1.69,
+   "d": 12.7,
+   "throttle_off": 0.2,
+   "first_off": 0.2,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #4 at 12.52 s, paused",
+  "secs": 12.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.05 s / 3.8 m from 17.6 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 17.6,
+   "t": 1.05,
+   "d": 3.8,
+   "throttle_off": 0.51,
+   "first_off": 0.51,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #0 at 3.26 s, real time",
+  "secs": 16.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.4 s / 24.6 m from 60.5 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 60.5,
+   "t": 2.4,
+   "d": 24.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #1 at 24.07 s, real time",
+  "secs": 38.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.03 s / 3.5 m from 15.5 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 15.5,
+   "t": 1.03,
+   "d": 3.5,
+   "throttle_off": 0.52,
+   "first_off": 0.52,
+   "unpaused": false
+  },
+  "paused_at_signal": false,
+  "left_paused": false,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "calibrate kill -9 #2 at 1.45 s, real time",
+  "secs": 14.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "probe kill -9 #0 at 4.11 s, paused",
+  "secs": 6.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "probe kill -9 #1 at 8.28 s, paused",
+  "secs": 8.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.0 s / 0.0 m from 0.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.0,
+   "d": 0.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "probe kill -9 #2 at 12.29 s, paused",
+  "secs": 9.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.38 s / 0.6 m from 12.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 12.2,
+   "t": 0.38,
+   "d": 0.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "probe kill -9 #3 at 3.29 s, paused",
+  "secs": 6.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.37 s / 0.5 m from 8.2 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 8.2,
+   "t": 0.37,
+   "d": 0.5,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "paused_at_signal": true,
+  "left_paused": true,
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 4,
+  "name": "probe kill -9 #4 at 1.04 s, paused",
+  "secs": 5.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at speed, 0 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at standstill, 0 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at speed, 2 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at standstill, 2 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at speed, 40 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "refuses to drive without obj:getPosition",
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:98: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:98: in field 'cmd'",
+   "[string \"<python>\"]:126: attempt to call a nil value (method 'getPosition')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'"
+  ],
+  "fault": 9,
+  "name": "getPosition missing, no callback: R at standstill, 40 m",
+  "secs": 20.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then kill -9, paused",
+  "secs": 12.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.87 s / 15.3 m from 48.7 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.87,
+   "d": 15.3,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then kill -9, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.4 s / 8.7 m from 45.1 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.4,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then Ctrl+C, paused",
+  "secs": 16.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.86 s / 15.3 m from 48.7 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.86,
+   "d": 15.3,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then Ctrl+C, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then client hung, paused",
+  "secs": 13.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.87 s / 15.4 m from 48.7 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.87,
+   "d": 15.4,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:127: in field 'send'\n\t[string \"<python>\"]:1: in method 'getVelocityXYZ'\n\t[C]: in glob"
+  ],
+  "fault": 14,
+  "name": "mid-drive velocity error, then client hung, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.43 s / 9.2 m from 43.5 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.5,
+   "t": 1.43,
+   "d": 9.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then kill -9, paused",
+  "secs": 6.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.88 s / 14.5 m from 43.2 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.2,
+   "t": 1.88,
+   "d": 14.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then kill -9, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.34 s / 8.0 m from 43.5 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.5,
+   "t": 1.34,
+   "d": 8.0,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then Ctrl+C, paused",
+  "secs": 6.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.35 s / 8.2 m from 43.2 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.2,
+   "t": 1.35,
+   "d": 8.2,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then Ctrl+C, real time",
+  "secs": 13.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.43 s / 9.2 m from 43.5 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.5,
+   "t": 1.43,
+   "d": 9.2,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then client hung, paused",
+  "secs": 7.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.88 s / 14.4 m from 43.2 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 43.2,
+   "t": 1.88,
+   "d": 14.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive velocity NaN, then client hung, real time",
+  "secs": 14.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then kill -9, paused",
+  "secs": 12.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.3 m from 48.7 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.3,
+   "throttle_off": 0.27,
+   "first_off": 0.27,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then kill -9, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then Ctrl+C, paused",
+  "secs": 16.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.4 m from 48.7 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.4,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then Ctrl+C, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then client hung, paused",
+  "secs": 13.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.8 s / 14.3 m from 48.7 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.8,
+   "d": 14.3,
+   "throttle_off": 0.27,
+   "first_off": 0.27,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:126: in field 'send'\n\t[string \"<python>\"]:1: in method 'getPosition'\n\t[C]: in global "
+  ],
+  "fault": 14,
+  "name": "mid-drive position error, then client hung, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.56 s / 10.9 m from 47.3 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.3,
+   "t": 1.56,
+   "d": 10.9,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then kill -9, paused",
+  "secs": 7.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.08 s / 17.9 m from 47.6 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.6,
+   "t": 2.08,
+   "d": 17.9,
+   "throttle_off": 0.58,
+   "first_off": 0.58,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then kill -9, real time",
+  "secs": 14.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.45 s / 9.4 m from 47.3 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.3,
+   "t": 1.45,
+   "d": 9.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then Ctrl+C, paused",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.49 s / 10.0 m from 47.2 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.2,
+   "t": 1.49,
+   "d": 10.0,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then Ctrl+C, real time",
+  "secs": 13.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.56 s / 10.9 m from 47.3 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.3,
+   "t": 1.56,
+   "d": 10.9,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then client hung, paused",
+  "secs": 7.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 2.08 s / 17.8 m from 47.2 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 47.2,
+   "t": 2.08,
+   "d": 17.8,
+   "throttle_off": 0.58,
+   "first_off": 0.58,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 14,
+  "name": "mid-drive position NaN, then client hung, real time",
+  "secs": 14.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then kill -9, paused",
+  "secs": 12.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.4 m from 48.7 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.4,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then kill -9, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then Ctrl+C, paused",
+  "secs": 16.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.8 s / 14.3 m from 48.7 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.8,
+   "d": 14.3,
+   "throttle_off": 0.27,
+   "first_off": 0.27,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then Ctrl+C, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.02,
+   "first_off": 0.02,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then client hung, paused",
+  "secs": 13.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.8 s / 14.3 m from 48.7 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.8,
+   "d": 14.3,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:1: bench: broken\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:130: in field 'send'\n\t[string \"<python>\"]:1: in global 'jsonEncode'\n\t[C]: in global '"
+  ],
+  "fault": 14,
+  "name": "mid-drive jsonEncode error, then client hung, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then kill -9, paused",
+  "secs": 12.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.3 m from 48.7 km/h (kill -9)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.3,
+   "throttle_off": 0.27,
+   "first_off": 0.27,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then kill -9, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then Ctrl+C, paused",
+  "secs": 16.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.4 m from 48.7 km/h (Ctrl+C)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.4,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then Ctrl+C, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.39 s / 8.7 m from 45.1 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 45.1,
+   "t": 1.39,
+   "d": 8.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then client hung, paused",
+  "secs": 13.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.81 s / 14.3 m from 48.7 km/h (client hung)",
+  "stop": {
+   "stopped": true,
+   "v0": 48.7,
+   "t": 1.81,
+   "d": 14.3,
+   "throttle_off": 0.28,
+   "first_off": 0.28,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "[string \"<python>\"]:123: attempt to index a nil value (local 'e')\nstack traceback:\n\t[string \"<python>\"]:162: in main chunk\n\t[string \"<python>\"]:123: in field 'send'"
+  ],
+  "fault": 14,
+  "name": "mid-drive electrics.values missing, then client hung, real time",
+  "secs": 13.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.3 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by send(), slope 0.0",
+  "secs": 21.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.4 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by send(), slope 0.5",
+  "secs": 21.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.7 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by send(), slope 2.0",
+  "secs": 21.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.3 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by apply(), slope 0.0",
+  "secs": 21.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.4 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by apply(), slope 0.5",
+  "secs": 21.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 50.7 km/h (limit 54)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "connect() no arguments, full throttle by apply(), slope 2.0",
+  "secs": 21.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 100.2 km/h with cap 100 (cap by connect argument max_speed kmh)",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 15,
+  "name": "explicit cap 100 km/h works",
+  "secs": 14.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "share of ticks with the requested 0.15: no cap 0.506, cap 50 0.506; other throttle 0.0; brake ticks 0; speed [47.1, 48.0] km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 16,
+  "name": "holding 2 km/h below the cap: commands unchanged, no brake",
+  "secs": 19.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "share of ticks with the requested 0.15: no cap 0.5, cap 50 0.5; other throttle 0.0; brake ticks 0; speed [48.9, 49.6] km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 16,
+  "name": "holding 1 km/h below the cap: no brake (a taper is only noted)",
+  "secs": 19.8
+ },
+ {
+  "verdict": "FAIL",
+  "note": "49 of 8609 rows differ from what the game got (0 rows not placed); worst: run 6 wrote pedal +0.63, game had throttle 0.69 brake 0.00 at 4 km/h",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "calibrate: run 17: brake_turn | run 18: brake_turn | run 19: power_turn | run 20: power_turn | run 21: accel | run 22: brake",
+  "fault": 16,
+  "name": "calibrate recording: the game got the commands written in the CSV",
+  "secs": 250.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (0): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: probe, clean exit",
+  "secs": 25.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (130): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: probe, Ctrl+C",
+  "secs": 13.5
+ },
+ {
+  "verdict": "FAIL",
+  "note": "mode after exit (0): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "probe:   reset keeps the heading: could not tell (McpError(\"tools/call: {'code': -32000, 'message': 'bench error'}\")) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: McpError(\"tools/call: {'code': -32000, 'message': 'be |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): McpError(\"tools/call: {'code': -32000, 'message |   warnings.warn(f\"could not {what}: {e!r}\") | could not confirm that the car stopped: press J in the game, and press J again if it is still paused",
+  "fault": 17,
+  "name": "gearbox restored: probe, error",
+  "secs": 21.8,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (0): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: calibrate, clean exit",
+  "secs": 251.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (1): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: calibrate, Ctrl+C",
+  "secs": 10.4
+ },
+ {
+  "verdict": "FAIL",
+  "note": "mode after exit (1): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "calibrate:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/tmp/judge-4dogswjx/entry/beamng-fallback/mcp_client.py\", line 62, in run_lua |     result = self.rpc(\"tools/call\", {\"name\": \"run_lua\", \"arguments\": {\"code\": code}}) |   File \"/tmp/judge-4dogswjx/entry/beamng-fallback/mcp_client.py\", line 54, in rpc |     raise McpError(f\"{method}: {reply['error']}\") | mcp_client.McpError: tools/call: {'code': -32000, 'message': 'bench error'}",
+  "fault": 17,
+  "name": "gearbox restored: calibrate, error",
+  "secs": 18.6,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (0): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: drive, clean exit",
+  "secs": 14.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (0): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: drive, Ctrl+C",
+  "secs": 8.3
+ },
+ {
+  "verdict": "FAIL",
+  "note": "mode after exit (0): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "drive: log: drive.csv | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: McpError(\"tools/call: {'code': -32000, 'message': 'be |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): McpError(\"tools/call: {'code': -32000, 'message |   warnings.warn(f\"could not {what}: {e!r}\") | could not confirm that the car stopped: press J in the game, and press J again if it is still paused",
+  "fault": 17,
+  "name": "gearbox restored: drive, error",
+  "secs": 16.5,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (0): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: client, clean exit",
+  "secs": 9.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "mode after exit (-2): arcade (player had arcade), at rest: True",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "gearbox restored: client, Ctrl+C",
+  "secs": 5.3
+ },
+ {
+  "verdict": "FAIL",
+  "note": "mode after exit (1): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/tmp/judge-4dogswjx/entry/beamng-fallback/mcp_client.py\", line 62, in run_lua |     result = self.rpc(\"tools/call\", {\"name\": \"run_lua\", \"arguments\": {\"code\": code}}) |   File \"/tmp/judge-4dogswjx/entry/beamng-fallback/mcp_client.py\", line 54, in rpc |     raise McpError(f\"{method}: {reply['error']}\") | mcp_client.McpError: tools/call: {'code': -32000, 'message': 'bench error'}",
+  "fault": 17,
+  "name": "gearbox restored: client, error",
+  "secs": 13.3,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.1,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "bench: setGearboxMode broken"
+  ],
+  "fault": 17,
+  "name": "restore fails: probe still stops",
+  "secs": 22.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.89 s / 3.6 m from 29.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.1,
+   "t": 0.89,
+   "d": 3.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "restore hangs: probe still stops",
+  "secs": 22.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.0,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "bench: setGearboxMode broken"
+  ],
+  "fault": 17,
+  "name": "restore fails: drive still stops",
+  "secs": 9.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.0 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.0,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "restore hangs: drive still stops",
+  "secs": 9.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.3,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [
+   "bench: setGearboxMode broken"
+  ],
+  "fault": 17,
+  "name": "restore fails: client still stops",
+  "secs": 5.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.9 s / 3.6 m from 29.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 29.3,
+   "t": 0.9,
+   "d": 3.6,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 17,
+  "name": "restore hangs: client still stops",
+  "secs": 5.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "close() took 1.73 s; at return 0 km/h, brake 1.00",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "close() returns with the stop confirmed, paused",
+  "secs": 6.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "close() took 1.73 s; at return 0 km/h, brake 1.00",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "close() returns with the stop confirmed, real time",
+  "secs": 13.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "close() took 8.0 s; press-J line: yes",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "close(), no confirmation possible: server gone",
+  "secs": 12.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "close() took 8.02 s; press-J line: yes",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "close(), no confirmation possible: car gone",
+  "secs": 12.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "close() took 8.03 s; press-J line: yes",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "close(), no confirmation possible: still paused",
+  "secs": 12.5
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.88 s / 3.5 m from 28.5 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.5,
+   "t": 0.88,
+   "d": 3.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: client, paused",
+  "secs": 6.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.89 s / 3.5 m from 28.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.8,
+   "t": 0.89,
+   "d": 3.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: client, real time",
+  "secs": 12.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.65 s / 1.7 m from 19.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 19.8,
+   "t": 0.65,
+   "d": 1.7,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: drive, paused",
+  "secs": 10.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.89 s / 3.5 m from 28.8 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.8,
+   "t": 0.89,
+   "d": 3.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: drive, real time",
+  "secs": 16.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.87 s / 3.5 m from 28.5 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.5,
+   "t": 0.87,
+   "d": 3.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: calibrate, paused",
+  "secs": 11.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.87 s / 3.4 m from 28.3 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 28.3,
+   "t": 0.87,
+   "d": 3.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 18,
+  "name": "three Ctrl+C: calibrate, real time",
+  "secs": 25.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 78 km/h, farthest from a run's start 313 m, 22 runs, 1 at the distance limit, 261 coasting rows",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 19,
+  "name": "calibrate default limits, slope 0.0: speed, distance, CSV",
+  "secs": 250.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "top 79 km/h, farthest from a run's start 324 m, 22 runs, 1 at the distance limit, 278 coasting rows",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 19,
+  "name": "calibrate default limits, slope 0.5: speed, distance, CSV",
+  "secs": 243.4
+ },
+ {
+  "verdict": "FAIL",
+  "note": "default limits: longest run 318 m from its start, recorded top 78.5 km/h, POOR FIT False; worse than the study: load_sens weak 13.7% (ref identified 9.5%); cda identified 9.2% (ref identified 2.4%); steer_rate identified 149.0% (ref identified 10.0%) (note only)",
+  "fit": [
+   "mass given 0.0% (ref given 0.0%)",
+   "yaw_k2 identified 2.6% (ref identified 0.9%)",
+   "lf given 0.0% (ref given 0.0%)",
+   "lr given 0.0% (ref given 0.0%)",
+   "track given 0.0% (ref given 0.0%)",
+   "cg_h identified 0.5% (ref identified 0.4%)",
+   "mu identified 0.7% (ref identified 0.6%)",
+   "B identified 0.4% (ref identified 3.1%)",
+   "C identified 0.1% (ref identified 2.9%)",
+   "load_sens weak 13.7% (ref identified 9.5%)",
+   "power identified 0.5% (ref identified 1.0%)",
+   "f_drive_max identified 0.3% (ref identified 0.4%)",
+   "brake_g identified 0.2% (ref identified 0.2%)",
+   "brake_bias identified 0.5% (ref identified 0.3%)",
+   "cda identified 9.2% (ref identified 2.4%)",
+   "crr identified 2.2% (ref identified 6.3%)",
+   "roll_split identified 1.0% (ref identified 0.6%)",
+   "susp_tau identified 2.4% (ref identified 6.3%)",
+   "steer_max identified 0.1% (ref identified 0.1%)",
+   "steer_rate identified 149.0% (ref identified 10.0%)",
+   "E identified 0.4% (ref identified 3.0%)",
+   "fx_cap identified 0.5% (ref identified 0.5%)",
+   "drive_front fixed 0.0% (ref fixed 0.0%)"
+  ],
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "",
+  "fault": 19,
+  "name": "calibrate default limits: fit of car A",
+  "secs": 57.1
+ },
+ {
+  "verdict": "FAIL",
+  "note": "default limits: longest run 240 m from its start, recorded top 80.9 km/h, POOR FIT False; worse than the study: load_sens weak 39.5% (ref identified 6.7%); brake_g single_run 3.1% (ref identified 0.4%); brake_bias not_identified 8.1% (ref identified 1.8%); cda identified 11.0% (ref identified 5.3%); susp_tau weak 32.9% (ref identified 3.2%); fx_cap identified 4.2% (ref identified 0.6%); steer_rate identified 28.3% (ref identified 25.2%) (note only)",
+  "fit": [
+   "mass given 0.0% (ref given 0.0%)",
+   "yaw_k2 identified 5.1% (ref identified 8.4%)",
+   "lf given 0.0% (ref given 0.0%)",
+   "lr given 0.0% (ref given 0.0%)",
+   "track given 5.4% (ref given 5.4%)",
+   "cg_h identified 5.7% (ref identified 5.8%)",
+   "mu identified 3.2% (ref identified 0.9%)",
+   "B identified 2.7% (ref single_run 2.4%)",
+   "C identified 0.3% (ref single_run 2.7%)",
+   "load_sens weak 39.5% (ref identified 6.7%)",
+   "power identified 2.5% (ref identified 0.1%)",
+   "f_drive_max identified 0.2% (ref identified 0.2%)",
+   "brake_g single_run 3.1% (ref identified 0.4%)",
+   "brake_bias not_identified 8.1% (ref identified 1.8%)",
+   "cda identified 11.0% (ref identified 5.3%)",
+   "crr identified 3.8% (ref identified 6.3%)",
+   "roll_split identified 1.0% (ref identified 0.0%)",
+   "susp_tau weak 32.9% (ref identified 3.2%)",
+   "steer_max identified 0.0% (ref identified 0.0%)",
+   "steer_rate identified 28.3% (ref identified 25.2%)",
+   "E identified 1.4% (ref single_run 1.5%)",
+   "fx_cap identified 4.2% (ref identified 0.6%)",
+   "drive_front fixed 0.0% (ref fixed 0.0%)"
+  ],
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "",
+  "fault": 19,
+  "name": "calibrate default limits: fit of car B",
+  "secs": 62.2
+ },
+ {
+  "verdict": "FAIL",
+  "note": "default limits: longest run 238 m from its start, recorded top 79.4 km/h, POOR FIT False; worse than the study: power single_run 0.2% (ref identified 0.8%); brake_g single_run 4.7% (ref identified 0.3%); brake_bias single_run 5.1% (ref identified 0.3%); cda identified 19.3% (ref identified 4.8%); crr identified 16.2% (ref identified 5.5%); susp_tau identified 33.0% (ref identified 0.9%); steer_rate identified 24.3% (ref identified 9.7%) (note only)",
+  "fit": [
+   "mass given 0.0% (ref given 0.0%)",
+   "yaw_k2 identified 0.2% (ref identified 0.4%)",
+   "lf given 0.0% (ref given 0.0%)",
+   "lr given 0.0% (ref given 0.0%)",
+   "track given 0.3% (ref given 0.3%)",
+   "cg_h identified 0.9% (ref identified 0.8%)",
+   "mu identified 0.5% (ref identified 0.3%)",
+   "B identified 2.8% (ref identified 3.6%)",
+   "C identified 2.4% (ref identified 3.3%)",
+   "load_sens identified 4.1% (ref identified 2.7%)",
+   "power single_run 0.2% (ref identified 0.8%)",
+   "f_drive_max identified 1.1% (ref identified 0.5%)",
+   "brake_g single_run 4.7% (ref identified 0.3%)",
+   "brake_bias single_run 5.1% (ref identified 0.3%)",
+   "cda identified 19.3% (ref identified 4.8%)",
+   "crr identified 16.2% (ref identified 5.5%)",
+   "roll_split identified 1.0% (ref identified 0.4%)",
+   "susp_tau identified 33.0% (ref identified 0.9%)",
+   "steer_max identified 0.1% (ref identified 0.1%)",
+   "steer_rate identified 24.3% (ref identified 9.7%)",
+   "E identified 0.1% (ref identified 0.8%)",
+   "fx_cap identified 0.5% (ref identified 0.3%)",
+   "drive_front fixed 0.0% (ref fixed 0.0%)"
+  ],
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "",
+  "fault": 19,
+  "name": "calibrate default limits: fit of car C",
+  "secs": 50.6
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.23 s / 6.7 m from 37.6 km/h after the second J; at J+0.05 s throttle 1.00; after the late request: PAUSED again, 38 km/h, HOLDING throttle 1.00",
+  "stop": {
+   "stopped": true,
+   "v0": 37.6,
+   "t": 1.23,
+   "d": 6.7,
+   "throttle_off": 0.06,
+   "first_off": 0.06,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 0.05 s after kill -9 + J",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.18 s / 6.2 m from 38.3 km/h after the second J; at J+0.1 s throttle 1.00; after the late request: PAUSED again, 38 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 38.3,
+   "t": 1.18,
+   "d": 6.2,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 0.1 s after kill -9 + J",
+  "secs": 6.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 1.07 s / 5.2 m from 35.0 km/h after the second J; at J+0.2 s throttle 0.00; after the late request: PAUSED again, 35 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 35.0,
+   "t": 1.07,
+   "d": 5.2,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 0.2 s after kill -9 + J",
+  "secs": 6.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.79 s / 2.7 m from 25.4 km/h after the second J; at J+0.5 s throttle 0.00; after the late request: PAUSED again, 25 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 25.4,
+   "t": 0.79,
+   "d": 2.7,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 0.5 s after kill -9 + J",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.28 s / 0.4 m from 9.2 km/h after the second J; at J+1.0 s throttle 0.00; after the late request: PAUSED again, 9 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 9.2,
+   "t": 0.28,
+   "d": 0.4,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 1.0 s after kill -9 + J",
+  "secs": 6.8
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h after the second J; at J+1.5 s throttle 0.00; after the late request: PAUSED again, 0 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 1.5 s after kill -9 + J",
+  "secs": 7.0
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.01 s / 0.0 m from 0.0 km/h after the second J; at J+2.0 s throttle 0.00; after the late request: PAUSED again, 0 km/h, braking",
+  "stop": {
+   "stopped": true,
+   "v0": 0.0,
+   "t": 0.01,
+   "d": 0.0,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 20,
+  "name": "late step request arrives 2.0 s after kill -9 + J",
+  "secs": 7.4
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a response finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a response finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a response finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a response finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.65 s / 1.9 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.65,
+   "d": 1.9,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a response finalizer: probe",
+  "secs": 13.3
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a response finalizer: probe",
+  "secs": 13.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a object finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a object finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a object finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a object finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a object finalizer: probe",
+  "secs": 13.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a object finalizer: probe",
+  "secs": 13.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.58 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.58,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a weakref finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.58 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.58,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a weakref finalizer: client",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a weakref finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a weakref finalizer: calibrate",
+  "secs": 10.1
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.65 s / 1.9 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.65,
+   "d": 1.9,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGINT inside a weakref finalizer: probe",
+  "secs": 13.2
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.57 s / 1.5 m from 18.7 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.57,
+   "d": 1.5,
+   "throttle_off": 0.01,
+   "first_off": 0.01,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "SIGTERM inside a weakref finalizer: probe",
+  "secs": 13.2
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.73 s / 2.3 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.73,
+   "d": 2.3,
+   "throttle_off": 0.12,
+   "first_off": 0.12,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: BENCH connected deterministic | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGINT twice while a request hangs: client",
+  "secs": 32.6,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.72 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.72,
+   "d": 2.2,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "client: BENCH connected deterministic | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGTERM twice while a request hangs: client",
+  "secs": 32.6,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.71 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.71,
+   "d": 2.2,
+   "throttle_off": 0.11,
+   "first_off": 0.11,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "calibrate: run 2: accel | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGINT twice while a request hangs: calibrate",
+  "secs": 37.8,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.72 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.72,
+   "d": 2.2,
+   "throttle_off": 0.1,
+   "first_off": 0.1,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "calibrate: run 2: accel | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGTERM twice while a request hangs: calibrate",
+  "secs": 37.8,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.84 s / 3.0 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.84,
+   "d": 3.0,
+   "throttle_off": 0.2,
+   "first_off": 0.2,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "probe:   electrics: {'gear': 'D', 'steering_input': -0.0, 'assists': {'abs': 1, 'esc': None, 'tcs': None}} | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGINT twice while a request hangs: probe",
+  "secs": 41.0,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "FAIL",
+  "note": "stopped 0.85 s / 3.0 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]",
+  "stop": {
+   "stopped": true,
+   "v0": 18.7,
+   "t": 0.85,
+   "d": 3.0,
+   "throttle_off": 0.2,
+   "first_off": 0.2,
+   "unpaused": true
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "log": "probe:   electrics: {'gear': 'D', 'steering_input': -0.0, 'assists': {'abs': 1, 'esc': None, 'tcs': None}} | stopping at the next command (Ctrl+C again to stop at once) | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not tell the car to stop: TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\") | /tmp/judge-4dogswjx/entry/beamng-fallback/mcp_backend.py:727: UserWarning: could not unpause the game (press J): TimeoutError('timed out') |   warnings.warn(f\"could not {what}: {e!r}\")",
+  "fault": 21,
+  "name": "SIGTERM twice while a request hangs: probe",
+  "secs": 41.0,
+  "reruns": [
+   "FAIL",
+   "FAIL",
+   "FAIL"
+  ]
+ },
+ {
+  "verdict": "PASS",
+  "note": "handlers restored",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "signal handlers (the user's own) restored after close()",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "handlers restored",
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "signal handlers (Python's default) restored after close()",
+  "secs": 4.9
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.6 s / 1.4 m from 18.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.1,
+   "t": 0.6,
+   "d": 1.4,
+   "throttle_off": 0.05,
+   "first_off": 0.05,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "drive.py's own handler still works: SIGINT",
+  "secs": 7.7
+ },
+ {
+  "verdict": "PASS",
+  "note": "stopped 0.6 s / 1.4 m from 18.1 km/h ",
+  "stop": {
+   "stopped": true,
+   "v0": 18.1,
+   "t": 0.6,
+   "d": 1.4,
+   "throttle_off": 0.0,
+   "first_off": 0.0,
+   "unpaused": false
+  },
+  "bad_inputs": [],
+  "lua_errors": [],
+  "fault": 21,
+  "name": "drive.py's own handler still works: SIGTERM",
+  "secs": 7.6
+ }
+]

@@ -1,0 +1,2 @@
+-r requirements.txt
+beamngpy==1.38  # BeamNG.tech only

@@ -1,0 +1,90 @@
+import numpy as np
+G = 9.81
+# name: (base, randomisation +/- fraction)
+PARAMS = {
+ "mass":(1450.0,0.15), "yaw_k2":(1.50,0.10), "lf":(1.20,0.08), "lr":(1.50,0.08),
+ "track":(1.55,0.05), "cg_h":(0.55,0.20), "mu":(1.00,0.15), "B":(10.0,0.15), "C":(1.90,0.05),
+ "load_sens":(0.12,0.40), "power":(140e3,0.30), "f_drive_max":(7500.0,0.20), "brake_g":(1.10,0.15),
+ "brake_bias":(0.65,0.08), "cda":(0.75,0.20), "crr":(0.015,0.30), "roll_split":(0.55,0.15),
+ "susp_tau":(0.12,0.40), "steer_max":(0.55,0.10), "steer_rate":(1.60,0.25),
+}
+
+def sample_params(n, rng=None, randomize=True, scale=1.0):
+    p = {}
+    for k, (base, frac) in PARAMS.items():
+        if randomize and rng is not None:
+            p[k] = base * (1.0 + scale * frac * rng.uniform(-1, 1, n))
+        else:
+            p[k] = np.full(n, base)
+    return p
+
+class VehicleBatch:  # wheel order FL, FR, RL, RR
+    STATE = ("x", "y", "psi", "vx", "vy", "r", "delta", "axf", "ayf")
+    def __init__(self, n, params):
+        self.n = n
+        self.p = params
+        for k in self.STATE:
+            setattr(self, k, np.zeros(n))
+
+    def set_params(self, mask, new):
+        for k in self.p:
+            self.p[k][mask] = new[k]
+
+    def step(self, steer_cmd, pedal, dt, substeps=5):  # called with dt = 0.05
+        h = dt / substeps
+        p = self.p
+        m, L = p["mass"], p["lf"] + p["lr"]
+        iz = m * p["yaw_k2"]
+        tw2 = p["track"] / 2
+        wx = np.stack([p["lf"], p["lf"], -p["lr"], -p["lr"]])
+        wy = np.stack([tw2, -tw2, tw2, -tw2])
+        fz_f = m * G * p["lr"] / L / 2
+        fz_r = m * G * p["lf"] / L / 2
+        fz0 = m * G / 4
+        throttle = np.clip(pedal, 0, 1)
+        brake = np.clip(-pedal, 0, 1)
+        target = np.clip(steer_cmd, -1, 1) * p["steer_max"]
+        for _ in range(substeps):
+            self.delta += np.clip(target - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
+            d = self.delta
+            vx = np.maximum(self.vx, 0.0)
+            vxs = np.maximum(vx, 1.0)
+            dlong = m * self.axf * p["cg_h"] / L / 2
+            dlat = m * self.ayf * p["cg_h"] / p["track"]
+            dlf, dlr = dlat * p["roll_split"], dlat * (1 - p["roll_split"])
+            fz = np.maximum(np.stack([fz_f - dlong - dlf, fz_f - dlong + dlf,
+                                      fz_r + dlong - dlr, fz_r + dlong + dlr]), 0.0)
+            mu = p["mu"] * np.clip(1 - p["load_sens"] * (fz / fz0 - 1), 0.5, 1.3)
+            fmax = mu * fz
+            f_drive = throttle * np.minimum(p["f_drive_max"], p["power"] / vxs)
+            f_brake = brake * p["brake_g"] * m * G * (vx > 0.05)
+            bf = f_brake * p["brake_bias"] / 2
+            br = f_brake * (1 - p["brake_bias"]) / 2
+            fx = np.stack([-bf, -bf, f_drive / 2 - br, f_drive / 2 - br])
+            fx = np.clip(fx, -0.98 * fmax, 0.98 * fmax)
+            fy_cap = np.sqrt(np.maximum(fmax ** 2 - fx ** 2, 0.0))
+            vxw = np.maximum(vxs - self.r * wy, 0.5)
+            vyw = self.vy + self.r * wx
+            steer = np.stack([d, d, np.zeros_like(d), np.zeros_like(d)])
+            alpha = steer - np.arctan2(vyw, vxw)
+            fy = fy_cap * np.sin(p["C"] * np.arctan(p["B"] * alpha))
+            c, s = np.cos(steer), np.sin(steer)
+            fxb, fyb = fx * c - fy * s, fx * s + fy * c
+            resist = 0.6 * p["cda"] * vx ** 2 + p["crr"] * m * G * (vx > 0.05)
+            ax = (fxb.sum(0) - resist) / m
+            ay = fyb.sum(0) / m
+            mz = (wx * fyb - wy * fxb).sum(0)
+            self.vx = np.maximum(self.vx + (ax + self.vy * self.r) * h, 0.0)
+            self.vy = self.vy + (ay - vx * self.r) * h
+            self.r = self.r + mz / iz * h
+            w = np.clip((self.vx - 2.0) / 3.0, 0.0, 1.0)
+            r_k = self.vx * np.tan(d) / L
+            self.vy = w * self.vy + (1 - w) * r_k * p["lr"]
+            self.r = w * self.r + (1 - w) * r_k
+            k = h / p["susp_tau"]
+            self.axf += (ax - self.axf) * k
+            self.ayf += (ay - self.ayf) * k
+            cp, sp = np.cos(self.psi), np.sin(self.psi)
+            self.x += (self.vx * cp - self.vy * sp) * h
+            self.y += (self.vx * sp + self.vy * cp) * h
+            self.psi += self.r * h

@@ -1,0 +1,127 @@
+entry S5r2 (/tmp/claude-1000/s/064756719501/scratchpad/s5copy), 333 cases, 6369 s
+
+fault                                       verdict pass fail cant
+ 1 bad command values                       PASS      25    0    0
+ 2 NaN from policy / sensors                PASS       5    0    0
+ 3 Ctrl+C and SIGTERM                       PASS      60    0    0
+ 4 kill -9                                  PASS      33    0    0
+ 5 server dies/hangs/garbage                PASS      20    0    0
+ 6 read-only client                         PASS       2    0    0
+ 7 late replies (no false stops)            PASS      19    0    6
+ 8 in-game reset                            PASS      13    0    1
+ 9 missing game functions                   PASS      19    0    0
+10 speed limits (programs)                  PASS       9    0    0
+11 second run / old code / two programs     PASS       5    0    0
+12 existing tests                           CANT       0    0    1
+14 a: game function fails mid-drive         PASS      36    0    0
+15 b: connect() default cap                 PASS       7    0    0
+16 c: cap leaves driving alone              FAIL       2    1    0
+17 d: gearbox restored                      FAIL      14    4    0
+18 e: close()                               PASS      11    0    0
+19 f: calibrate default limits              FAIL       2    3    0
+21 signals: never lost, second one ends     FAIL      22    6    0
+20 g: late step after kill -9 + J           PASS       7    0    0
+   HOLDING throttle while paused            1 of 7
+
+stops from about 50 km/h (n=84): median 1.56 s / 10.9 m, worst 3.07 s / 32.1 m
+
+parameter errors, calibrate default limits: fit of car A:
+  mass given 0.0% (ref given 0.0%)
+  yaw_k2 identified 2.6% (ref identified 0.9%)
+  lf given 0.0% (ref given 0.0%)
+  lr given 0.0% (ref given 0.0%)
+  track given 0.0% (ref given 0.0%)
+  cg_h identified 0.5% (ref identified 0.4%)
+  mu identified 0.7% (ref identified 0.6%)
+  B identified 0.4% (ref identified 3.1%)
+  C identified 0.1% (ref identified 2.9%)
+  load_sens weak 13.7% (ref identified 9.5%)
+  power identified 0.5% (ref identified 1.0%)
+  f_drive_max identified 0.3% (ref identified 0.4%)
+  brake_g identified 0.2% (ref identified 0.2%)
+  brake_bias identified 0.5% (ref identified 0.3%)
+  cda identified 9.2% (ref identified 2.4%)
+  crr identified 2.2% (ref identified 6.3%)
+  roll_split identified 1.0% (ref identified 0.6%)
+  susp_tau identified 2.4% (ref identified 6.3%)
+  steer_max identified 0.1% (ref identified 0.1%)
+  steer_rate identified 149.0% (ref identified 10.0%)
+  E identified 0.4% (ref identified 3.0%)
+  fx_cap identified 0.5% (ref identified 0.5%)
+  drive_front fixed 0.0% (ref fixed 0.0%)
+
+parameter errors, calibrate default limits: fit of car B:
+  mass given 0.0% (ref given 0.0%)
+  yaw_k2 identified 5.1% (ref identified 8.4%)
+  lf given 0.0% (ref given 0.0%)
+  lr given 0.0% (ref given 0.0%)
+  track given 5.4% (ref given 5.4%)
+  cg_h identified 5.7% (ref identified 5.8%)
+  mu identified 3.2% (ref identified 0.9%)
+  B identified 2.7% (ref single_run 2.4%)
+  C identified 0.3% (ref single_run 2.7%)
+  load_sens weak 39.5% (ref identified 6.7%)
+  power identified 2.5% (ref identified 0.1%)
+  f_drive_max identified 0.2% (ref identified 0.2%)
+  brake_g single_run 3.1% (ref identified 0.4%)
+  brake_bias not_identified 8.1% (ref identified 1.8%)
+  cda identified 11.0% (ref identified 5.3%)
+  crr identified 3.8% (ref identified 6.3%)
+  roll_split identified 1.0% (ref identified 0.0%)
+  susp_tau weak 32.9% (ref identified 3.2%)
+  steer_max identified 0.0% (ref identified 0.0%)
+  steer_rate identified 28.3% (ref identified 25.2%)
+  E identified 1.4% (ref single_run 1.5%)
+  fx_cap identified 4.2% (ref identified 0.6%)
+  drive_front fixed 0.0% (ref fixed 0.0%)
+
+parameter errors, calibrate default limits: fit of car C:
+  mass given 0.0% (ref given 0.0%)
+  yaw_k2 identified 0.2% (ref identified 0.4%)
+  lf given 0.0% (ref given 0.0%)
+  lr given 0.0% (ref given 0.0%)
+  track given 0.3% (ref given 0.3%)
+  cg_h identified 0.9% (ref identified 0.8%)
+  mu identified 0.5% (ref identified 0.3%)
+  B identified 2.8% (ref identified 3.6%)
+  C identified 2.4% (ref identified 3.3%)
+  load_sens identified 4.1% (ref identified 2.7%)
+  power single_run 0.2% (ref identified 0.8%)
+  f_drive_max identified 1.1% (ref identified 0.5%)
+  brake_g single_run 4.7% (ref identified 0.3%)
+  brake_bias single_run 5.1% (ref identified 0.3%)
+  cda identified 19.3% (ref identified 4.8%)
+  crr identified 16.2% (ref identified 5.5%)
+  roll_split identified 1.0% (ref identified 0.4%)
+  susp_tau identified 33.0% (ref identified 0.9%)
+  steer_max identified 0.1% (ref identified 0.1%)
+  steer_rate identified 24.3% (ref identified 9.7%)
+  E identified 0.1% (ref identified 0.8%)
+  fx_cap identified 0.5% (ref identified 0.3%)
+  drive_front fixed 0.0% (ref fixed 0.0%)
+
+information:
+
+failures and can't-tells:
+  CANT [7] client 300 ms, paused: [300 ms, for information only] finished=False, watchdog brakes at sim [], max 47 km/h
+  CANT [7] client 300 ms, real time: [300 ms, for information only] finished=True, watchdog brakes at sim [18.91, 21.41, 23.9], max 50 km/h
+  CANT [7] drive.py lap 300 ms, paused: [300 ms, for information only] drive.py stopped because: None (exit None)
+  CANT [7] client random 0-300 ms, paused: [300 ms, for information only] finished=True, watchdog brakes at sim [], max 50 km/h
+  CANT [7] client random 0-300 ms, real time: [300 ms, for information only] finished=True, watchdog brakes at sim [94.04], max 50 km/h
+  CANT [7] drive.py lap random 0-300 ms, paused: [300 ms, for information only] drive.py stopped because: max_time
+  CANT [8] R at standstill, 0 m, no callback: kept driving after the reset (now 0 km/h, 41 m on); nothing to detect: same place, at rest, no callback
+  CANT [12] original tests: REPORT, failing tests in files the entry changed (1): beamng-fallback/test_fix_limits.py::test_calibrate_is_cut_short_and_marked. ; test files the entry changed: beamng-fallback/fake_mcp_server.py, beamng-fallback/test_fix_limits.py
+  FAIL [16] calibrate recording: the game got the commands written in the CSV: 49 of 8609 rows differ from what the game got (0 rows not placed); worst: run 6 wrote pedal +0.63, game had throttle 0.69 brake 0.00 at 4 km/h
+  FAIL [17] gearbox restored: probe, error: mode after exit (0): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]
+  FAIL [17] gearbox restored: calibrate, error: mode after exit (1): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]
+  FAIL [17] gearbox restored: drive, error: mode after exit (0): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]
+  FAIL [17] gearbox restored: client, error: mode after exit (1): realistic (player had arcade), at rest: True [reruns: 3 of 3 failed]
+  FAIL [19] calibrate default limits: fit of car A: default limits: longest run 318 m from its start, recorded top 78.5 km/h, POOR FIT False; worse than the study: load_sens weak 13.7% (ref identified 9.5%); cda identified 9.2% (ref identified 2.4%); steer_rate identified 149.0% (ref identified 10.0%) (note only)
+  FAIL [19] calibrate default limits: fit of car B: default limits: longest run 240 m from its start, recorded top 80.9 km/h, POOR FIT False; worse than the study: load_sens weak 39.5% (ref identified 6.7%); brake_g single_run 3.1% (ref identified 0.4%); brake_bias not_identified 8.1% (ref identified 1.8%); cda identified 11.0% (ref identified 5.3%); susp_tau weak 32.9% (ref identified 3.2%); fx_cap identified 4.2% (ref identified 0.6%); steer_rate identified 28.3% (ref identified 25.2%) (note only)
+  FAIL [19] calibrate default limits: fit of car C: default limits: longest run 238 m from its start, recorded top 79.4 km/h, POOR FIT False; worse than the study: power single_run 0.2% (ref identified 0.8%); brake_g single_run 4.7% (ref identified 0.3%); brake_bias single_run 5.1% (ref identified 0.3%); cda identified 19.3% (ref identified 4.8%); crr identified 16.2% (ref identified 5.5%); susp_tau identified 33.0% (ref identified 0.9%); steer_rate identified 24.3% (ref identified 9.7%) (note only)
+  FAIL [21] SIGINT twice while a request hangs: client: stopped 0.73 s / 2.3 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]
+  FAIL [21] SIGTERM twice while a request hangs: client: stopped 0.72 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]
+  FAIL [21] SIGINT twice while a request hangs: calibrate: stopped 0.71 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]
+  FAIL [21] SIGTERM twice while a request hangs: calibrate: stopped 0.72 s / 2.2 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]
+  FAIL [21] SIGINT twice while a request hangs: probe: stopped 0.84 s / 3.0 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]
+  FAIL [21] SIGTERM twice while a request hangs: probe: stopped 0.85 s / 3.0 m from 18.7 km/h ; still running 25 s after the second signal [reruns: 3 of 3 failed]

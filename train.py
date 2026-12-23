@@ -56,8 +56,12 @@ def main():
     ap.add_argument("--resume", default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--rand-scale", type=float, default=1.0, help="domain randomisation strength")
+    ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu",
+                    help="where the policy runs and learns; the simulator always runs on the CPU")
     add_car_arguments(ap)
     args = ap.parse_args()
+    if args.device == "cuda" and not torch.cuda.is_available():
+        ap.error("--device cuda: this PyTorch cannot use a graphics card")
     car = car_from_args(args)
 
     torch.set_num_threads(max(1, (os.cpu_count() or 4) // 2))
@@ -71,10 +75,10 @@ def main():
                                 standing_start=args.standing_start,
                                 **env_options(car, args)))
     if args.resume:
-        model = PPO.load(args.resume, env=env, device="cpu")
+        model = PPO.load(args.resume, env=env, device=args.device)
     else:
         model = PPO(
-            "MlpPolicy", env, device="cpu", seed=args.seed, verbose=1,
+            "MlpPolicy", env, device=args.device, seed=args.seed, verbose=1,
             n_steps=128, batch_size=4096, n_epochs=5,
             learning_rate=3e-4, gamma=0.995, gae_lambda=0.95, clip_range=0.2,
             ent_coef=0.0, max_grad_norm=0.5,

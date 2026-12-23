@@ -11,6 +11,9 @@ PARAMS = {
  "E":(0.95,0.04),            # Magic Formula curvature: keeps grip in a slide (must stay <= 1)
  "fx_cap":(0.92,0.05),       # share of the friction circle drive/brake may use (TCS/ABS; < 1)
  "drive_front":(0.0,0.0),    # share of drive force at the front: 0 RWD, 1 FWD, ~0.4 AWD
+ # steering that is not proportional; 0 = a straight line and a rigid linkage
+ "steer_curve":(0.0,0.0),    # bend: angle = steer_max * s * (1 + steer_curve * (s^2 - 1)); > 0 is gentler near centre
+ "steer_flex":(0.0,0.0),     # rad per m/s^2 the front tyres' self-aligning push turns the wheels back
 }
 
 LIMITS = {"E": 1.0, "fx_cap": 0.99}  # hard upper limits, whatever the randomisation scale
@@ -51,9 +54,14 @@ class VehicleBatch:  # wheel order FL, FR, RL, RR
         fz0 = m * G / 4
         throttle = np.clip(pedal, 0, 1)
         brake = np.clip(-pedal, 0, 1)
-        target = np.clip(steer_cmd, -1, 1) * p["steer_max"]
+        sc = np.clip(steer_cmd, -1, 1)
+        target = sc * p["steer_max"] * (1 + p.get("steer_curve", 0.0) * (sc * sc - 1))
+        flex = p.get("steer_flex", 0.0)
         for _ in range(substeps):
-            self.delta += np.clip(target - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
+            # self-aligning push: grows with cornering, gone once the front tyres slide (slip of 2.5 / B)
+            slip = np.abs(self.delta - np.arctan2(self.vy + self.r * p["lf"], np.maximum(np.abs(self.vx), 1.0)))
+            back = flex * self.ayf * np.clip(1 - slip * p["B"] / 2.5, 0.0, 1.0)
+            self.delta += np.clip(target - back - self.delta, -p["steer_rate"] * h, p["steer_rate"] * h)
             d = self.delta
             vx = self.vx                      # signed: a spun car really slides backwards
             # w = 1 tyre dynamics, 0 kinematic crawl. Uses total motion (forward, sideways, yaw),

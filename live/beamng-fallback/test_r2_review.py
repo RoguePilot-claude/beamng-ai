@@ -57,10 +57,10 @@ def fly(b, game):
     assert game.v > 3 and game.inp["throttle"] == 1
 
 
-def silence(b, ticks=300):
+def silence(b, frames=150):
     """Physics runs on with no command: what a hung program looks like."""
-    b._ge(b._step_ticks(ticks))
-    time.sleep(0.1)
+    b._ge(b._step_frames(frames))
+    time.sleep(1.0)
 
 
 def only_steps(b, game):

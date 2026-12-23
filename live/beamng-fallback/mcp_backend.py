@@ -37,6 +37,8 @@ from mcp_client import HOST, PORT, McpClient, McpError, find_server  # noqa: E40
 STEP_MARGIN = 0.1  # paused stepping: sim time is predictable, so very little is needed
 # Longest paused step of a moving car under a speed cap: inputs only change between steps.
 SLICE = 0.05
+# Paused stepping moves whole rendered frames; slow motion makes each one a smaller step.
+SLOW = 0.5
 STOP_WAIT = 10.0  # s close() waits to see the car at rest
 # After our own teleport the car must be this close to its start, and point the same way.
 START_DISTANCE, START_ANGLE = 3.0, 30.0  # m, degrees
@@ -421,7 +423,9 @@ class McpBridge(bridge_core.BaseBridge):
         self.delays = None  # measure_delays() result
         self.delays_in_metadata = False
         self._expect_reload = False
-        self.flush_steps = 0  # 1-tick steps needed to make paused vehicle Lua run
+        self.flush_steps = 0  # 1-frame steps needed to make paused vehicle Lua run
+        self._per_frame = 1.0  # physics ticks per stepped frame, measured
+        self._owed = 0.0  # ticks the last step fell short (+) or ran over (-)
         self._seq = self._rid = 0
         self._pending = {}
         self._gear = self._mode = None
@@ -485,7 +489,9 @@ class McpBridge(bridge_core.BaseBridge):
             f"{'true' if moved else 'false'},{lua_num(self.max_speed or 0)},"
             f"{lua_num(self.max_distance or 0)})")
 
-    def _step_ticks(self, n):
+    def _step_frames(self, n):
+        """[seen in 0.41] be:physicsStep(n) returns at once; the game then runs n rendered FRAMES,
+        each as long as that frame took. A new call replaces the frames still to come."""
         self._seq += 1
         return (f"if aiBridgeG.stepped < {self._seq} then aiBridgeG.stepped = {self._seq}\n"
                 f"  be:setPhysicsRunning(false) be:physicsStep({int(n)}) end\n")  # [src]
@@ -504,7 +510,7 @@ class McpBridge(bridge_core.BaseBridge):
         """
         self._ge(prefix + self._report_request(extra))
         rid, asked = self._rid, time.monotonic()
-        end = asked + self.mcp.timeout
+        end, newest = asked + self.mcp.timeout, None
         while True:
             got = json.loads(self._ge(
                 f"local s = aiBridgeG.box[{rid}] aiBridgeG.box[{rid}] = nil\n"
@@ -523,10 +529,13 @@ class McpBridge(bridge_core.BaseBridge):
                     return got
                 self._ge(self._report_request(extra))  # step still running
                 rid = self._rid
+                asked = time.monotonic()  # it answers: a flush now would cut the step short
+                if report["n"] != newest:
+                    newest, end = report["n"], asked + self.mcp.timeout
             elif self.stepping and time.monotonic() - asked > 0.3:
                 # vehicle Lua apparently only runs while physics advances
                 self.flush_steps += 1
-                self._ge(self._step_ticks(1))
+                self._ge(self._step_frames(1))
                 asked = time.monotonic()
             if time.monotonic() > end:
                 raise McpError("no answer from the vehicle (is onPhysicsStep hooked, "
@@ -589,9 +598,9 @@ class McpBridge(bridge_core.BaseBridge):
     def start_stepping(self):
         """True: paused stepping. False: real time, with a proven watchdog. Raises if
         the watchdog's clock never ticks: then nothing here may drive the car."""
-        self._ge("be:setPhysicsRunning(false)\n")  # [src]
+        self._ge(f"be:setPhysicsRunning(false) be:setSimulationTimeScale({SLOW})\n")  # [src]
         self.stepping, self.gfx_when_paused, self.hook_proven = True, None, False
-        self.flush_steps = 0
+        self.flush_steps, self._owed = 0, 0.0
         try:
             first = self._collect(self._command(0.0))["r"]
             # do graphics steps (which consume inputs) happen while physics is paused?
@@ -600,11 +609,11 @@ class McpBridge(bridge_core.BaseBridge):
             while seen["gseq"] < self._seq and time.monotonic() < end:
                 seen = self._collect()["r"]
             self.gfx_when_paused = seen["gseq"] >= self._seq and self.flush_steps == 0
-            got = self._collect(self._step_ticks(20), until=lambda r: r["n"] >= seen["n"] + 20)
+            got = self._run_frames(4, seen["n"])
         except McpError as e:
             warnings.warn(str(e))
             self.stepping = False
-            self._ge("be:setPhysicsRunning(true)\n")
+            self._ge("be:setPhysicsRunning(true) be:setSimulationTimeScale(1)\n")
             if not self._ticking():
                 raise McpError("the physics-step hook never ticks, so there is no watchdog and "
                                "no sim time; not driving") from e
@@ -614,6 +623,19 @@ class McpBridge(bridge_core.BaseBridge):
         self.tick = got["r"]["dt"]
         self._store(got)
         return True
+
+    def _run_frames(self, frames, start, prefix=""):
+        """Step whole frames and wait for the last: two reports, a frame or more apart, agree."""
+        last = [start]
+
+        def stopped(r):
+            same, last[0] = r["n"] == last[0], r["n"]
+            return r["n"] < start or (same and r["n"] > start)
+
+        got = self._collect(prefix + self._step_frames(frames), until=stopped)
+        if got["r"]["n"] > start:
+            self._per_frame = max(1.0, (got["r"]["n"] - start) / frames)
+        return got
 
     def advance(self, dt):
         self._check_interrupt()
@@ -640,11 +662,16 @@ class McpBridge(bridge_core.BaseBridge):
             # Queued vehicle Lua runs on a later frame, after a synchronous physicsStep.
             # So deliver the inputs (and let a graphics step read them) before stepping.
             key = "gseq" if self.gfx_when_paused else "seq"
-            self._collect(command, until=lambda r: r[key] >= seq)
+            before = self._collect(command, until=lambda r: r[key] >= seq)["r"]["n"]
             command = ""
-        before = self._report["n"]
-        got = self._collect(command + self._step_ticks(ticks),
-                            until=lambda r: r["n"] >= before + ticks or r["n"] < before)
+        else:
+            before = self._report["n"]
+        goal, n, got = before + ticks + self._owed, before, None
+        while got is None or (n >= before and goal - n > self._per_frame / 2):
+            got = self._run_frames(max(1, round((goal - n) / self._per_frame)), n, command)
+            n, command = got["r"]["n"], ""
+        # the next step makes up the difference, so the average is right
+        self._owed = max(-ticks / 2, min(ticks / 2, goal - n)) if n >= before else 0.0
         r = got["r"]
         self.tick = r["dt"] or self.tick
         if r["gseq"] >= seq and r["n"] >= before:
@@ -794,15 +821,15 @@ class McpBridge(bridge_core.BaseBridge):
         s = self.start
         vec = lambda a: f"vec3({','.join(map(lua_num, a))})"
         self._ge(f"local d, u = {vec(s['dir'])}, {vec(s['up'])}\n"
-                 # [src] safeTeleport; the rotation convention (-d) is [UNCONFIRMED], from BeamMP
-                 f"spawn.safeTeleport(veh, {vec(s['pos'])}, quatFromDir(-d, u), nil, nil, nil, nil, true)\n")
+                 # [seen in 0.41] d keeps the direction; -d turned the car around
+                 f"spawn.safeTeleport(veh, {vec(s['pos'])}, quatFromDir(d, u), nil, nil, nil, nil, true)\n")
         self._pending = {"steering": 0.0, "throttle": 0.0, "brake": 1.0, "parkingbrake": 0.0}
         self._ge(self._command(2.0, moved=True))
         self._resets = self._sample_before = None
         self._sample = None
         self._expect_reload = True
         if self.stepping:
-            self._store(self._collect(self._step_ticks(1)))
+            self._store(self._collect(self._step_frames(1)))
 
     def check_start(self):
         """Raise unless the car is where it started, facing the same way and upright as then.
@@ -880,7 +907,7 @@ return jsonEncode(out)""") or "{}")
                     ("tell the car to stop", lambda: self._ge(
                         self._to_vehicle("aiBridgeV.failsafe()"))),
                     ("unpause the game (press J)", lambda: self.mcp.run_lua(
-                        "be:setPhysicsRunning(true)"))):  # [src]
+                        "be:setPhysicsRunning(true) be:setSimulationTimeScale(1)"))):  # [src]
                 try:
                     send()
                 except (McpError, OSError, ValueError, http.client.HTTPException) as e:

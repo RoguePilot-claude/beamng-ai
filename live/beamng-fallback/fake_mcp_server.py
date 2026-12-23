@@ -39,6 +39,7 @@ be = {}
 function be:getPlayerVehicleID() return 7 end
 function be:setPhysicsRunning(v) py.set_running(v) end
 function be:physicsStep(n) py.step(n) end
+function be:setSimulationTimeScale(s) py.set_scale(s) end
 spawn = {safeTeleport = function(_, p, q) py.teleport(p.x, p.y, p.z, q.x, q.y) end}
 function quatFromDir(d) return {x = d.x, y = d.y} end
 local function road()
@@ -83,9 +84,12 @@ WHEELS = {1: (1.4, 0.8), 2: (1.4, -0.8), 3: (-1.4, 0.8), 4: (-1.4, -0.8)}
 
 
 class FakeGame:
-    def __init__(self, tick=0.005, fps=1000, queue_when_paused=True, sync_step=True,
+    def __init__(self, tick=0.005, fps=1000, queue_when_paused=True, sync_step=None,
                  gfx_when_paused=True, keep_alive=True, input_lag=0, hooks_fire=True,
-                 reply_delay=0.0):
+                 reply_delay=0.0, frame_ticks=4):
+        # sync_step None: like the real game (0.41), physicsStep(n) runs n FRAMES later on, and a
+        # new call replaces them. True / False: n ticks, inside the call / later.
+        self.frame_ticks, self.scale = frame_ticks, 1.0  # ticks per stepped frame at full speed
         self.tick, self.frame = tick, 1.0 / fps
         self.queue_when_paused, self.sync_step = queue_when_paused, sync_step
         self.gfx_when_paused = gfx_when_paused
@@ -197,6 +201,9 @@ class FakeGame:
                     self.ve.globals().onGraphicsStep(self.frame)
                 if self.running:
                     self._ticks(max(1, round(self.frame / self.tick)))
+                elif self.todo and self.sync_step is None:
+                    self.todo -= 1
+                    self._ticks(max(1, round(self.frame_ticks * self.scale)))
                 elif self.todo:
                     n, self.todo = min(self.todo, 7), self.todo - min(self.todo, 7)
                     self._ticks(n)
@@ -228,11 +235,16 @@ class FakeGame:
     def set_running(self, value):
         self.running = bool(value)
 
+    def set_scale(self, value):
+        self.scale = value
+
     def step(self, n):
         # with queue_when_paused False, queued vehicle Lua runs as a step begins
         if not self.queue_when_paused:
             self._run_vehicle_queue()
-        if self.sync_step:
+        if self.sync_step is None:
+            self.todo = int(n)
+        elif self.sync_step:
             self._ticks(int(n))
         else:
             self.todo += int(n)
@@ -249,7 +261,7 @@ class FakeGame:
     def teleport(self, x, y, z, qx, qy):
         self.x, self.y, self.v = x, y, 0.0
         self.hooked = False  # a reset switches the physics callback off again
-        self.psi = math.atan2(-qy, -qx)
+        self.psi = math.atan2(qy, qx)
 
     def input(self, name, value):
         self.staged[name] = value

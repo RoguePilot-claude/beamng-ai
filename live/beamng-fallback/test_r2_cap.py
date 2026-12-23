@@ -58,6 +58,6 @@ def test_probe_holds_its_cap_downhill(capsys):
             warnings.simplefilter("ignore")
             mcp_probe.drive(game.port, max_speed=30.0)
         assert game.vmax * 3.6 <= 31.0
-        assert "be:physicsStep is synchronous: True" in capsys.readouterr().out
+        assert "be:physicsStep is synchronous: False" in capsys.readouterr().out
     finally:
         game.close()

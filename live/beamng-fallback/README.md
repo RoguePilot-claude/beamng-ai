@@ -5,7 +5,7 @@
 write files through it, and the game's Lua checks no Origin or token, so a web page in your
 browser may be able to as well (the read-only probe reports whether it is accepted).
 
-**Nothing here has been run against the game.** Tested only against `fake_mcp_server.py`,
+**Run once against the game: `mcp_probe.py --drive` at 30 km/h (0.41, 23 December).** Otherwise tested only against `fake_mcp_server.py`,
 which runs the same Lua in two stub VMs. It is not a model of the game.
 
 ## 1. Switch the server on
@@ -45,7 +45,8 @@ do not drive with it; tell Lin.** Allow several minutes.
     b.close()
     python mcp_backend.py calibrate --out cal.csv
 
-Physics stays paused between steps. If your program dies the game stays paused with the car
+Physics stays paused between steps. `be:physicsStep(n)` runs n rendered frames, not ticks, so the backend
+steps whole frames in half-speed slow motion, waits until they are done and carries the rest into the next step. If your program dies the game stays paused with the car
 frozen; when you unpause (J), the car brakes within about 0.15 s of simulation, then sets the parking
 brake and releases the controls. From 50 km/h the fake car needs 1.6 s and 12.5 m.
 In real time the car brakes after `--watchdog` seconds without a message (default 0.5, about 23 m in all).
@@ -89,7 +90,7 @@ brakes at the distance limit (and records the braking), and lists cut runs in th
 ## Unverified (see the tags in mcp_backend.py)
 Rebinding the vehicle's `onPhysicsStep` (the whole time base depends on it); steering_input,
 abs/esc/tcs, `shiftToGearIndex`, wheel node names; DecalRoad calls for road export;
-`safeTeleport` rotation; `getJBeamFilename`. The read-only probe looks most of these up. Road ids are not BeamNGpy's ids. The car is
+`getJBeamFilename`. The read-only probe looks most of these up. Road ids are not BeamNGpy's ids. The car is
 adopted, not spawned, and no map is loaded for you.
 
 ## Tests (no game)

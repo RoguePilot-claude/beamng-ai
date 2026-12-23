@@ -308,10 +308,10 @@ def drive(port, max_speed=30.0):
             b.step(b.tick)
             moved = float(b._ge(
                 "be:setPhysicsRunning(false) local a = veh:getPosition() local x, y = a.x, a.y\n"
-                f"be:physicsStep({max(1, round(0.05 / b.tick))}) local c = veh:getPosition()\n"
+                "be:physicsStep(1) local c = veh:getPosition()\n"
                 "return tostring(math.sqrt((c.x - x)^2 + (c.y - y)^2))"))
-            b._store(b._collect())  # we stepped behind the bridge's back: resync its tick count
-            return f"{moved > 0.01} (car moved {moved:.3f} m inside the call)"
+            b.step(b.tick)  # let that frame finish
+            return f"{moved > 0.001} (car moved {moved:.3f} m inside the call)"
 
         ask("be:physicsStep is synchronous", synchronous)
 

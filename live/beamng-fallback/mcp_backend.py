@@ -37,8 +37,9 @@ from mcp_client import HOST, PORT, McpClient, McpError, find_server  # noqa: E40
 STEP_MARGIN = 0.1  # paused stepping: sim time is predictable, so very little is needed
 # Longest paused step of a moving car under a speed cap: inputs only change between steps.
 SLICE = 0.05
-# Paused stepping moves whole rendered frames; slow motion makes each one a smaller step.
-SLOW = 0.5
+# Paused stepping moves whole rendered frames. If they are longer than this many s (less than
+# about 110 fps), slow motion makes each one a smaller step.
+LONG_FRAME, SLOW = 0.009, 0.5
 STOP_WAIT = 10.0  # s close() waits to see the car at rest
 # After our own teleport the car must be this close to its start, and point the same way.
 START_DISTANCE, START_ANGLE = 3.0, 30.0  # m, degrees
@@ -424,7 +425,11 @@ class McpBridge(bridge_core.BaseBridge):
         self.delays_in_metadata = False
         self._expect_reload = False
         self.flush_steps = 0  # 1-frame steps needed to make paused vehicle Lua run
-        self._per_frame = 1.0  # physics ticks per stepped frame, measured
+        self._per_frame = None  # physics ticks per stepped frame, measured
+        self._speed = SLOW  # time scale while stepping
+        self._together = True  # may a command and its step share a request? Until one comes late
+        self._unread = []  # reports asked for but not needed any more
+        self._menu = self._told = False  # did the player pause the game during the last request?
         self._owed = 0.0  # ticks the last step fell short (+) or ran over (-)
         self._seq = self._rid = 0
         self._pending = {}
@@ -494,6 +499,8 @@ class McpBridge(bridge_core.BaseBridge):
         each as long as that frame took. A new call replaces the frames still to come."""
         self._seq += 1
         return (f"if aiBridgeG.stepped < {self._seq} then aiBridgeG.stepped = {self._seq}\n"
+                # a menu that was open leaves full speed behind; never undo one that still is
+                f"  if be:getEnabled() then be:setSimulationTimeScale({self._speed}) end\n"
                 f"  be:setPhysicsRunning(false) be:physicsStep({int(n)}) end\n")  # [src]
 
     def _report_request(self, extra="nil"):
@@ -508,27 +515,45 @@ class McpBridge(bridge_core.BaseBridge):
 
         `until(report)` lets the caller insist on a finished step.
         """
-        self._ge(prefix + self._report_request(extra))
-        rid, asked = self._rid, time.monotonic()
+        old = "".join(f"aiBridgeG.box[{i}] = nil " for i in self._unread)
+        self._ge(old + prefix + self._report_request(extra))
+        self._unread = waiting = [self._rid]
+        asked = time.monotonic()
         end, newest = asked + self.mcp.timeout, None
+        self._menu = False
         while True:
+            more = ""
+            if until is not None and len(waiting) < 3:  # one answer per frame, not per round trip
+                more = self._report_request(extra)
+                waiting.append(self._rid)
+            rid = waiting[0]
             got = json.loads(self._ge(
-                f"local s = aiBridgeG.box[{rid}] aiBridgeG.box[{rid}] = nil\n"
+                more + f"local s = aiBridgeG.box[{rid}] aiBridgeG.box[{rid}] = nil\n"
                 "local function v(a) return {a.x, a.y, a.z} end\n"
-                "return jsonEncode({r = s, pos = v(veh:getPosition()), "  # [src] all getters
+                "return jsonEncode({r = s, on = be:getEnabled(), pos = v(veh:getPosition()), "  # [src] all getters
                 "vel = v(veh:getVelocity()), dir = v(veh:getDirectionVector()), "
                 "up = v(veh:getDirectionVectorUp())})"))
+            if self.stepping and got.get("on") is False:
+                # [seen in 0.41] a menu or J: steps do nothing until the player goes on
+                if not self._told:
+                    print("  paused in the game: waiting until you close the menu or press J", flush=True)
+                self._menu = self._told = True
+                asked = time.monotonic()
+                end = asked + self.mcp.timeout
+                self._check_interrupt()
+            elif self._told:
+                self._told = False
             if got.get("r"):
+                waiting.pop(0)
                 report = json.loads(got["r"])
                 if report.get("session") not in (0, self.session):
                     raise McpError("another client is driving this car")
                 if not self._mode_changed and report.get("mode") in ("arcade", "realistic"):
                     self._mode_before = report["mode"]
-                if until is None or until(report):
+                resumed = self._menu and got.get("on")  # what was left of the step is lost
+                if until is None or until(report) or resumed:
                     got["r"] = report
                     return got
-                self._ge(self._report_request(extra))  # step still running
-                rid = self._rid
                 asked = time.monotonic()  # it answers: a flush now would cut the step short
                 if report["n"] != newest:
                     newest, end = report["n"], asked + self.mcp.timeout
@@ -601,6 +626,7 @@ class McpBridge(bridge_core.BaseBridge):
         self._ge(f"be:setPhysicsRunning(false) be:setSimulationTimeScale({SLOW})\n")  # [src]
         self.stepping, self.gfx_when_paused, self.hook_proven = True, None, False
         self.flush_steps, self._owed = 0, 0.0
+        self._speed, self._per_frame, self._together = SLOW, None, True
         try:
             first = self._collect(self._command(0.0))["r"]
             # do graphics steps (which consume inputs) happen while physics is paused?
@@ -625,16 +651,22 @@ class McpBridge(bridge_core.BaseBridge):
         return True
 
     def _run_frames(self, frames, start, prefix=""):
-        """Step whole frames and wait for the last: two reports, a frame or more apart, agree."""
-        last = [start]
+        """Step whole frames and wait for the last: the count is about right and stands still."""
+        last = [start, time.monotonic()]
+        # not measured yet: only standing still for a while counts
+        enough = start + (frames - 0.5) * self._per_frame if self._per_frame else math.inf
 
         def stopped(r):
-            same, last[0] = r["n"] == last[0], r["n"]
-            return r["n"] < start or (same and r["n"] > start)
+            if r["n"] != last[0]:
+                last[:] = r["n"], time.monotonic()
+                return r["n"] < start
+            return r["n"] > start and (r["n"] >= enough or time.monotonic() - last[1] > 0.15)
 
         got = self._collect(prefix + self._step_frames(frames), until=stopped)
-        if got["r"]["n"] > start:
-            self._per_frame = max(1.0, (got["r"]["n"] - start) / frames)
+        if got["r"]["n"] > start and not self._menu:
+            full = (got["r"]["n"] - start) / frames / self._speed  # ticks per frame at full speed
+            self._speed = 1.0 if full * got["r"]["dt"] <= LONG_FRAME else SLOW
+            self._per_frame = max(1.0, full * self._speed)
         return got
 
     def advance(self, dt):
@@ -658,7 +690,8 @@ class McpBridge(bridge_core.BaseBridge):
         ticks = max(1, round(dt / self.tick))
         command = self._command(dt)
         seq = self._seq
-        if not self.flush_steps:
+        together = self._together and self.gfx_when_paused is False  # as in the real game
+        if not self.flush_steps and not together:
             # Queued vehicle Lua runs on a later frame, after a synchronous physicsStep.
             # So deliver the inputs (and let a graphics step read them) before stepping.
             key = "gseq" if self.gfx_when_paused else "seq"
@@ -677,6 +710,7 @@ class McpBridge(bridge_core.BaseBridge):
         if r["gseq"] >= seq and r["n"] >= before:
             self.input_delay_ticks = max(0, r["effective"] - before)
             if self.input_delay_ticks:
+                self._together = False
                 warnings.warn(f"inputs took effect {self.input_delay_ticks} ticks into the step")
         self._store(got)
 
@@ -829,7 +863,7 @@ class McpBridge(bridge_core.BaseBridge):
         self._sample = None
         self._expect_reload = True
         if self.stepping:
-            self._store(self._collect(self._step_frames(1)))
+            self._store(self._run_frames(1, self._report["n"]))
 
     def check_start(self):
         """Raise unless the car is where it started, facing the same way and upright as then.

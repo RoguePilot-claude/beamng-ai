@@ -40,6 +40,7 @@ function be:getPlayerVehicleID() return 7 end
 function be:setPhysicsRunning(v) py.set_running(v) end
 function be:physicsStep(n) py.step(n) end
 function be:setSimulationTimeScale(s) py.set_scale(s) end
+function be:getEnabled() return py.enabled end
 spawn = {safeTeleport = function(_, p, q) py.teleport(p.x, p.y, p.z, q.x, q.y) end}
 function quatFromDir(d) return {x = d.x, y = d.y} end
 local function road()
@@ -90,6 +91,7 @@ class FakeGame:
         # sync_step None: like the real game (0.41), physicsStep(n) runs n FRAMES later on, and a
         # new call replaces them. True / False: n ticks, inside the call / later.
         self.frame_ticks, self.scale = frame_ticks, 1.0  # ticks per stepped frame at full speed
+        self.enabled = True  # False while a menu is open
         self.tick, self.frame = tick, 1.0 / fps
         self.queue_when_paused, self.sync_step = queue_when_paused, sync_step
         self.gfx_when_paused = gfx_when_paused
@@ -203,7 +205,8 @@ class FakeGame:
                     self._ticks(max(1, round(self.frame / self.tick)))
                 elif self.todo and self.sync_step is None:
                     self.todo -= 1
-                    self._ticks(max(1, round(self.frame_ticks * self.scale)))
+                    if self.enabled:
+                        self._ticks(max(1, round(self.frame_ticks * self.scale)))
                 elif self.todo:
                     n, self.todo = min(self.todo, 7), self.todo - min(self.todo, 7)
                     self._ticks(n)
@@ -234,6 +237,11 @@ class FakeGame:
 
     def set_running(self, value):
         self.running = bool(value)
+
+    def menu(self, is_open):
+        """Like the real pause menu: steps give nothing, and closing it sets full speed."""
+        with self.lock:
+            self.enabled, self.scale = not is_open, 0.0 if is_open else 1.0
 
     def set_scale(self, value):
         self.scale = value

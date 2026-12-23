@@ -1,6 +1,7 @@
 """What the real game (0.41) did on 23 December: be:physicsStep(n) runs n rendered frames after the
 call, a new call replaces them, and quatFromDir(d, up) keeps the car's direction."""
 
+import threading
 import time
 
 import pytest
@@ -55,3 +56,48 @@ def test_the_teleport_keeps_the_direction(ready):
     game, b = ready
     b.reset()  # raises NotAtStart if the car was turned around
     assert abs(game.psi) < 0.1
+
+
+def test_a_menu_in_the_middle_of_a_step_only_makes_it_wait(ready, capsys):
+    game, b = ready
+    b.mcp.timeout = 1.0  # the menu stays open for longer than an answer may take
+    game.frame = 0.01
+    before, seen = game.count, []
+
+    def player():
+        time.sleep(0.15)
+        game.menu(True)
+        time.sleep(0.2)
+        seen.append(game.count)
+        time.sleep(2.0)
+        seen.append(game.count)
+        game.menu(False)
+
+    thread = threading.Thread(target=player)
+    thread.start()
+    b.step(1.0)
+    thread.join()
+    b.step(1.0)
+    assert seen[0] == seen[1] and before < seen[0] < before + 200  # really in the middle
+    assert abs((game.count - before) * game.tick - 2.0) < 0.05
+    assert game.scale == mcp_backend.SLOW
+    assert capsys.readouterr().out.count("paused in the game") == 1
+
+
+def test_a_command_sent_with_its_step_acts_from_the_first_tick():
+    game = FakeGame(gfx_when_paused=False)  # as in the real game
+    b = mcp_backend.McpBridge(*mcp_backend.find_server(game.port))
+    try:
+        b.spawn_car()
+        bridge_core.prepare(b)
+        for _ in range(20):
+            b.send(0.0, 1.0)
+            before, count = game.v, game.count
+            b.step(0.05)
+            took = (game.count - count) * game.tick
+            assert game.v - before == pytest.approx(4 * took, abs=0.02)  # 4 m/s^2 all the way
+            assert b.input_delay_ticks == 0
+        assert b._together and b.flush_steps == 0
+    finally:
+        b.close()
+        game.close()

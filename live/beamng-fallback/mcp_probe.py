@@ -310,7 +310,8 @@ def drive(port, max_speed=30.0):
                 "be:setPhysicsRunning(false) local a = veh:getPosition() local x, y = a.x, a.y\n"
                 "be:physicsStep(1) local c = veh:getPosition()\n"
                 "return tostring(math.sqrt((c.x - x)^2 + (c.y - y)^2))"))
-            b.step(b.tick)  # let that frame finish
+            time.sleep(0.2)  # let that frame finish
+            b._store(b._collect())
             return f"{moved > 0.001} (car moved {moved:.3f} m inside the call)"
 
         ask("be:physicsStep is synchronous", synchronous)

@@ -46,7 +46,9 @@ do not drive with it; tell Lin.** Allow several minutes.
     python mcp_backend.py calibrate --out cal.csv
 
 Physics stays paused between steps. `be:physicsStep(n)` runs n rendered frames, not ticks, so the backend
-steps whole frames in half-speed slow motion, waits until they are done and carries the rest into the next step. If your program dies the game stays paused with the car
+steps whole frames, waits until they are done and carries the rest into the next step. Below about 110 fps it runs
+the game at half speed, so that each frame is a smaller step. A command goes out together with its step. A menu or J
+in the game makes the program wait until you go on; to end it, press Ctrl+C. If your program dies the game stays paused with the car
 frozen; when you unpause (J), the car brakes within about 0.15 s of simulation, then sets the parking
 brake and releases the controls. From 50 km/h the fake car needs 1.6 s and 12.5 m.
 In real time the car brakes after `--watchdog` seconds without a message (default 0.5, about 23 m in all).
